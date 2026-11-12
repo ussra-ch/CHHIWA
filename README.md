@@ -1,3 +1,14 @@
+# CHHIWA API
+
+NestJS backend for the CHHIWA restaurant ordering application. The first API
+slice includes accounts and revocable sessions, role-protected catalog management,
+server-priced checkout, private order tracking, cash collection, and grounded
+chatbot conversations with an optional AI provider.
+
+See [the API contract](docs/API.md) for endpoints, request shapes, guest tokens,
+configuration, test commands, and the remaining integrations. API routes live
+under `/api/v1`; readiness is `GET /api/v1/health`.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
@@ -24,7 +35,7 @@
 
 ## Chhiwa database
 
-The API uses PostgreSQL 16 with pgvector and Prisma 7. All eleven application tables
+The API uses PostgreSQL 16 with pgvector and Prisma 7. All twelve application tables
 are defined in `prisma/schema.prisma`; checked-in SQL migrations also install the
 vector extension, HNSW cosine index, validation constraints, and update triggers.
 
@@ -55,7 +66,7 @@ credentials, network configuration, backups, and TLS settings.
 | --- | --- |
 | `menu_categories`, `menu_items` | Ordered categories, availability, descriptions, decimal prices, currency |
 | `ingredients`, `menu_item_ingredients` | Ingredients, allergen flags, optional ingredients, quantities and units |
-| `users` | Customer/staff/admin roles; normalized email or phone; password hash only |
+| `users`, `sessions` | Customer/staff/admin roles; normalized contact data; password and session token hashes only |
 | `orders`, `order_items` | Guest or registered orders, fulfillment/payment status, customer and price snapshots |
 | `faqs` | Localized questions/answers with a publication flag |
 | `chatbot_conversations`, `chatbot_messages` | Optional user ownership, message roles, timestamps, metadata |
@@ -64,7 +75,8 @@ credentials, network configuration, backups, and TLS settings.
 Defaults are currency **MAD**, locale **fr**, UUID identifiers, and UTC-aware
 timestamps. Use locale values such as `ar` or `en` for other languages. Normalize
 email to lowercase and phone numbers to E.164 in application inputs. Authentication,
-password hashing, authorization, and public endpoints are separate application work.
+password hashing, authorization, and the initial public endpoints are implemented;
+see the API contract for their behavior and the remaining recovery/email work.
 Never expose password hashes in API responses. Order numbers are PostgreSQL bigint;
 serialize them as strings in JSON responses. Monetary fields use Prisma Decimal.
 
@@ -89,8 +101,8 @@ Updating chunk content clears its embedding automatically; the content compariso
 also rejects a vector computed before a concurrent edit.
 
 Embeddings are **1536 dimensions**. Generate document and query embeddings using
-the same model and preprocessing, then pass its identifier consistently. No AI
-provider is configured and no embeddings are generated automatically. No sample
+the same model and preprocessing, then pass its identifier consistently. Generated
+chat answers support an optional configured provider; embeddings are not generated automatically. No sample
 restaurant facts, user accounts, or passwords have been inserted. Populate real
 content and generate vectors as part of the ingestion pipeline.
 

@@ -1,29 +1,423 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { AppModule } from '../src/app.module.js';
+import { DatabaseService } from '../src/database/database.service.js';
+import { configureHttp } from '../src/common/http.js';
+import { AiService } from '../src/chatbot/ai.service.js';
+import { opaqueToken } from '../src/common/crypto.js';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('CHHIWA API (real PostgreSQL)', () => {
+  let app: INestApplication;
+  let db: DatabaseService;
+  let token: string;
+  let outsiderToken: string;
+  let userId: string;
+  let outsiderId: string;
+  let categoryId: string;
+  let itemId: string;
+  let hiddenId: string;
+  let orderId: string;
+  let guestOrderId: string;
+  let conversationId: string;
+  const guestToken = opaqueToken();
+  const marker = randomUUID();
+  const email = `api-test-${marker}@example.com`;
+  const password = 'Test-only-secret-12345';
+  const url = (path: string) => `/api/v1${path}`;
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+  const order = () => ({
+    checkoutKey: randomUUID(),
+    type: 'PICKUP',
+    customerName: 'API Test',
+    customerPhone: '+212600000001',
+    expectedTotal: '65.00',
+    items: [{ menuItemId: itemId, quantity: 1 }],
+  });
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
+  beforeAll(async () => {
+    vi.stubEnv('DELIVERY_ENABLED', 'false');
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(AiService)
+      .useValue({ answer: async () => null })
+      .compile();
+    app = module.createNestApplication();
+    configureHttp(app);
     await app.init();
+    db = app.get(DatabaseService);
+    const first = await request(app.getHttpServer())
+      .post(url('/auth/register'))
+      .send({ name: 'API Test', email, password })
+      .expect(201);
+    token = first.body.token;
+    userId = first.body.user.id;
+    const second = await request(app.getHttpServer())
+      .post(url('/auth/register'))
+      .send({ name: 'Other Test', email: `other-${email}`, password })
+      .expect(201);
+    outsiderToken = second.body.token;
+    outsiderId = second.body.user.id;
+    const category = await db.menuCategory.create({
+      data: { name: `Test ${marker}`, slug: `test-${marker}` },
+    });
+    categoryId = category.id;
+    const item = await db.menuItem.create({
+      data: {
+        categoryId,
+        name: `Tajine ${marker}`,
+        slug: `tajine-${marker}`,
+        price: '65.00',
+        dietaryTags: ['VEGETARIAN'],
+      },
+    });
+    itemId = item.id;
+    const hidden = await db.menuItem.create({
+      data: {
+        categoryId,
+        name: 'Hidden test dish',
+        slug: `hidden-${marker}`,
+        price: '35.00',
+        isAvailable: false,
+      },
+    });
+    hiddenId = hidden.id;
+  }, 30000);
+
+  afterAll(async () => {
+    if (db) {
+      const users = [userId, outsiderId].filter(Boolean);
+      await db.chatbotConversation.deleteMany({
+        where: {
+          OR: [
+            { userId: { in: users } },
+            ...(conversationId ? [{ id: conversationId }] : []),
+          ],
+        },
+      });
+      await db.order.deleteMany({
+        where: {
+          OR: [
+            { userId: { in: users } },
+            ...(guestOrderId ? [{ id: guestOrderId }] : []),
+          ],
+        },
+      });
+      if (categoryId) {
+        await db.menuItem.deleteMany({ where: { categoryId } });
+        await db.menuCategory.delete({ where: { id: categoryId } });
+      }
+      await db.user.deleteMany({ where: { id: { in: users } } });
+    }
+    if (app) await app.close();
+    vi.unstubAllEnvs();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it('exposes readiness and actual configured payment capabilities', async () => {
+    await request(app.getHttpServer())
+      .get(url('/health'))
+      .expect(200, { status: 'ok' });
+    const store = await request(app.getHttpServer())
+      .get(url('/store'))
+      .expect(200);
+    expect(store.body.paymentMethods).toEqual(['CASH']);
+    expect(store.body.orderTypes).not.toContain('DELIVERY');
   });
 
-  afterEach(async () => {
-    await app.close();
+  it('protects account data and refuses mass assignment of roles', async () => {
+    await request(app.getHttpServer()).get(url('/auth/me')).expect(401);
+    const me = await request(app.getHttpServer())
+      .get(url('/auth/me'))
+      .set(auth())
+      .expect(200);
+    expect(me.body.passwordHash).toBeUndefined();
+    expect(me.body.role).toBe('CUSTOMER');
+    await request(app.getHttpServer())
+      .patch(url('/auth/me'))
+      .set(auth())
+      .send({ name: 'API Test', phone: null })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(url('/auth/me'))
+      .set(auth())
+      .send({ name: 'API Test', role: 'ADMIN' })
+      .expect(400);
+    await request(app.getHttpServer())
+      .get(url('/staff/users'))
+      .set(auth())
+      .expect(403);
+    await request(app.getHttpServer())
+      .get(url('/auth/me'))
+      .set('Authorization', 'Bearer not-a-session')
+      .expect(401);
+  });
+
+  it('filters hidden dishes, validates pagination, and uses explicit dietary tags', async () => {
+    const result = await request(app.getHttpServer())
+      .get(url(`/menu/items?categoryId=${categoryId}&vegetarian=true`))
+      .expect(200);
+    expect(result.body.items.map((item: { id: string }) => item.id)).toEqual([
+      itemId,
+    ]);
+    await request(app.getHttpServer())
+      .get(url(`/menu/items/${hiddenId}`))
+      .expect(404);
+    await request(app.getHttpServer())
+      .get(url('/menu/items?limit=9999'))
+      .expect(400);
+    await request(app.getHttpServer())
+      .get(url('/menu/items/not-a-uuid'))
+      .expect(400);
+  });
+
+  it('quotes exact server prices and rejects price injection and unavailable dishes', async () => {
+    const basket = {
+      type: 'PICKUP',
+      items: [{ menuItemId: itemId, quantity: 3 }],
+    };
+    const result = await request(app.getHttpServer())
+      .post(url('/checkout/quote'))
+      .send(basket)
+      .expect(200);
+    expect(result.body.total).toBe('195');
+    await request(app.getHttpServer())
+      .post(url('/checkout/quote'))
+      .send({ ...basket, subtotal: '0.01' })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(url('/checkout/quote'))
+      .send({ type: 'PICKUP', items: [{ menuItemId: hiddenId, quantity: 1 }] })
+      .expect(409);
+    await request(app.getHttpServer())
+      .post(url('/checkout/quote'))
+      .send({ type: 'DELIVERY', items: basket.items })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(url('/orders'))
+      .set(auth())
+      .send({ ...order(), expectedTotal: '0.01' })
+      .expect(409);
+  });
+
+  it('creates one order for concurrent checkout keys and hides ownership secrets', async () => {
+    const input = order();
+    const responses = await Promise.all(
+      [1, 2].map(() =>
+        request(app.getHttpServer())
+          .post(url('/orders'))
+          .set(auth())
+          .send(input),
+      ),
+    );
+    expect(responses.map((response) => response.status)).toEqual([201, 201]);
+    expect(responses[0].body.id).toBe(responses[1].body.id);
+    orderId = responses[0].body.id;
+    expect(typeof responses[0].body.orderNumber).toBe('string');
+    expect(responses[0].body.guestTokenHash).toBeUndefined();
+    expect(responses[0].body.requestHash).toBeUndefined();
+    await request(app.getHttpServer())
+      .post(url('/orders'))
+      .set(auth())
+      .send({ ...input, customerName: 'Changed input' })
+      .expect(409);
+    await request(app.getHttpServer())
+      .get(url(`/orders/${orderId}`))
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .expect(404);
+    await request(app.getHttpServer())
+      .get(url(`/orders/${orderId}`))
+      .expect(404);
+    await request(app.getHttpServer())
+      .post(url('/orders'))
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send(input)
+      .expect(404);
+  });
+
+  it('requires the guest capability to create, retry and track guest orders', async () => {
+    const input = order();
+    await request(app.getHttpServer())
+      .post(url('/orders'))
+      .send(input)
+      .expect(400);
+    const created = await request(app.getHttpServer())
+      .post(url('/orders'))
+      .set('X-Guest-Token', guestToken)
+      .send(input)
+      .expect(201);
+    guestOrderId = created.body.id;
+    await request(app.getHttpServer())
+      .get(url(`/orders/${guestOrderId}`))
+      .set('X-Guest-Token', guestToken)
+      .expect(200);
+    await request(app.getHttpServer())
+      .get(url(`/orders/${guestOrderId}`))
+      .set('X-Guest-Token', opaqueToken())
+      .expect(404);
+    const replay = await request(app.getHttpServer())
+      .post(url('/orders'))
+      .set('X-Guest-Token', guestToken)
+      .send(input)
+      .expect(201);
+    expect(replay.body.id).toBe(guestOrderId);
+  });
+
+  it('keeps conversations private and makes message retries idempotent', async () => {
+    const convo = await request(app.getHttpServer())
+      .post(url('/chatbot/conversations'))
+      .set('X-Guest-Token', guestToken)
+      .send({ locale: 'fr' })
+      .expect(201);
+    conversationId = convo.body.id;
+    expect(convo.body.guestTokenHash).toBeUndefined();
+    await request(app.getHttpServer())
+      .get(url(`/chatbot/conversations/${conversationId}`))
+      .expect(404);
+    const input = {
+      requestKey: randomUUID(),
+      expectedVersion: 0,
+      content: `Tajine ${marker}`,
+    };
+    const simultaneous = await Promise.all(
+      [1, 2].map(() =>
+        request(app.getHttpServer())
+          .post(url(`/chatbot/conversations/${conversationId}/messages`))
+          .set('X-Guest-Token', guestToken)
+          .send(input),
+      ),
+    );
+    expect(simultaneous.map((reply) => reply.status)).toEqual([200, 200]);
+    expect(simultaneous[0].body.message.id).toBe(
+      simultaneous[1].body.message.id,
+    );
+    expect(simultaneous.map((reply) => reply.body.version)).toEqual([1, 1]);
+    const reply = simultaneous[0];
+    expect(
+      reply.body.message.metadata.sources.some(
+        (source: { id: string }) => source.id === itemId,
+      ),
+    ).toBe(true);
+    const repeated = await request(app.getHttpServer())
+      .post(url(`/chatbot/conversations/${conversationId}/messages`))
+      .set('X-Guest-Token', guestToken)
+      .send(input)
+      .expect(200);
+    expect(repeated.body.message.id).toBe(reply.body.message.id);
+    expect(await db.chatbotMessage.count({ where: { conversationId } })).toBe(
+      2,
+    );
+    await request(app.getHttpServer())
+      .post(url(`/chatbot/conversations/${conversationId}/messages`))
+      .set('X-Guest-Token', guestToken)
+      .send({ ...input, requestKey: randomUUID() })
+      .expect(409);
+  });
+
+  it('hands allergen questions to staff', async () => {
+    const result = await request(app.getHttpServer())
+      .post(url(`/chatbot/conversations/${conversationId}/messages`))
+      .set('X-Guest-Token', guestToken)
+      .send({
+        requestKey: randomUUID(),
+        expectedVersion: 1,
+        content: 'Est-ce garanti sans gluten ?',
+      })
+      .expect(200);
+    expect(result.body.message.metadata.handoff).toBe(true);
+    expect(result.body.message.content).toContain('confirmez');
+  });
+
+  it('limits staff transitions and requires payment before completion', async () => {
+    await db.user.update({ where: { id: userId }, data: { role: 'STAFF' } });
+    await request(app.getHttpServer())
+      .get(url('/staff/orders'))
+      .set(auth())
+      .expect(200);
+    await request(app.getHttpServer())
+      .patch(url(`/staff/orders/${orderId}/status`))
+      .set(auth())
+      .send({ expectedStatus: 'PENDING', status: 'COMPLETED' })
+      .expect(400);
+    for (const [expectedStatus, status] of [
+      ['PENDING', 'CONFIRMED'],
+      ['CONFIRMED', 'PREPARING'],
+      ['PREPARING', 'READY'],
+    ]) {
+      await request(app.getHttpServer())
+        .patch(url(`/staff/orders/${orderId}/status`))
+        .set(auth())
+        .send({ expectedStatus, status })
+        .expect(200);
+    }
+    await request(app.getHttpServer())
+      .patch(url(`/staff/orders/${orderId}/status`))
+      .set(auth())
+      .send({ expectedStatus: 'READY', status: 'COMPLETED' })
+      .expect(409);
+    await request(app.getHttpServer())
+      .post(url(`/staff/orders/${orderId}/collect-cash`))
+      .set(auth())
+      .expect(200);
+    await request(app.getHttpServer())
+      .patch(url(`/staff/orders/${orderId}/status`))
+      .set(auth())
+      .send({ expectedStatus: 'READY', status: 'COMPLETED' })
+      .expect(200);
+    await request(app.getHttpServer())
+      .get(url('/staff/users'))
+      .set(auth())
+      .expect(403);
+  });
+
+  it('synchronizes knowledge and rechecks availability live on every response', async () => {
+    await request(app.getHttpServer())
+      .post(url('/staff/knowledge/synchronize'))
+      .set(auth())
+      .send({ menuItemIds: [itemId], faqIds: [] })
+      .expect(200);
+    await request(app.getHttpServer())
+      .patch(url(`/staff/menu/items/${itemId}/availability`))
+      .set(auth())
+      .send({ isAvailable: false })
+      .expect(200);
+    const reply = await request(app.getHttpServer())
+      .post(url(`/chatbot/conversations/${conversationId}/messages`))
+      .set('X-Guest-Token', guestToken)
+      .send({
+        requestKey: randomUUID(),
+        expectedVersion: 2,
+        content: `Tajine ${marker}`,
+      })
+      .expect(200);
+    expect(
+      reply.body.message.metadata.sources.some(
+        (source: { id: string }) => source.id === itemId,
+      ),
+    ).toBe(false);
+  });
+
+  it('revokes sessions on password change and logout', async () => {
+    await request(app.getHttpServer())
+      .post(url('/auth/password'))
+      .set(auth())
+      .send({ currentPassword: password, newPassword: `${password}-new` })
+      .expect(200);
+    await request(app.getHttpServer())
+      .get(url('/auth/me'))
+      .set(auth())
+      .expect(401);
+    const signedIn = await request(app.getHttpServer())
+      .post(url('/auth/login'))
+      .send({ identifier: email.toUpperCase(), password: `${password}-new` })
+      .expect(200);
+    token = signedIn.body.token;
+    await request(app.getHttpServer())
+      .post(url('/auth/logout'))
+      .set(auth())
+      .expect(200);
+    await request(app.getHttpServer())
+      .get(url('/auth/me'))
+      .set(auth())
+      .expect(401);
   });
 });
