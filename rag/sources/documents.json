@@ -1,0 +1,49 @@
+{
+  "version": "2026-11-16-demo-1",
+  "fictional": true,
+  "documents": [
+    {
+      "id": "restaurant-profile",
+      "title": "CHHIWA · Restaurant fictif : présentation et service",
+      "sections": [
+        {"heading": "Statut de cette source", "text": "Toutes les informations de ce document décrivent un restaurant fictif créé pour développer et tester CHHIWA. Elles ne sont pas des faits sur un établissement réel. Ne pas les utiliser pour une vraie visite ou commande."},
+        {"heading": "Identité et contact", "text": "CHHIWA est un restaurant marocain fictif. Adresse de démonstration : 12 rue du Soleil, Casablanca, Maroc. Contact réservé à la démonstration : bonjour@chhiwa.example. Aucun téléphone réel n’est défini."},
+        {"heading": "Horaires et livraison de démonstration", "text": "Horaires fictifs : tous les jours de 12h à 22h. Livraison fictive : ville de Casablanca, frais fixes 15 MAD. Retrait et repas sur place possibles dans le scénario fictif. Ces paramètres ne sont pas automatiquement activés dans l’API réelle."},
+        {"heading": "Source de vérité", "text": "Dans l’application connectée, GET /api/v1/store et le menu disponible priment sur ce document. Une zone ou un mode de paiement absent de ces réponses ne doit pas être promis au client."}
+      ]
+    },
+    {
+      "id": "menu-and-ingredients",
+      "title": "CHHIWA · Carte fictive et ingrédients",
+      "sections": [
+        {"heading": "Statut et devise", "text": "Carte fictive de développement. Prix exprimés en dirhams marocains (MAD). Les prix, ingrédients et disponibilités doivent être remplacés ou confirmés par le restaurant avant toute utilisation réelle."},
+        {"heading": "Tajine citron & olives", "text": "Prix fictif : 65 MAD par portion. Recette de démonstration au poulet, citron confit, olives, oignon et épices. Les olives peuvent être retirées dans le scénario. Ce plat n’est pas classé végétarien."},
+        {"heading": "Couscous aux sept légumes", "text": "Prix fictif : 70 MAD par portion. Recette de démonstration avec semoule de blé et légumes. Classification fictive : végétarien. Allergène identifié : blé / gluten. Ne pas promettre l’absence de traces d’autres allergènes."},
+        {"heading": "Briouates croustillantes", "text": "Prix fictif : 35 MAD pour trois pièces au poulet et aux épices, enveloppées de feuilles de brick à base de blé. Allergène identifié : blé / gluten. Ce plat n’est pas classé végétarien."},
+        {"heading": "Modifications et allergènes", "text": "Une demande particulière reste soumise à confirmation en cuisine. Seuls les ingrédients explicitement facultatifs dans la fiche connectée peuvent être retirés automatiquement. Une absence d’allergène renseigné ne garantit pas une absence d’allergène ou de contamination croisée."}
+      ]
+    },
+    {
+      "id": "ordering-faq",
+      "title": "CHHIWA · Commander et suivre son repas",
+      "sections": [
+        {"heading": "Commander", "text": "Choisir un plat, adapter les options autorisées, ajouter au panier puis saisir ses coordonnées. Le serveur vérifie les prix et les disponibilités avant confirmation. Une modification de prix nécessite une nouvelle vérification du panier."},
+        {"heading": "Compte et invité", "text": "La création d’un compte n’est pas obligatoire. Un invité conserve un jeton privé dans sa session de navigateur. Le numéro de commande seul ne donne pas accès à une commande. Ne jamais demander au client de publier son jeton dans une conversation."},
+        {"heading": "Paiement réellement implémenté", "text": "La première version de l’API accepte uniquement les espèces. Un membre autorisé de l’équipe confirme leur réception. Le paiement par carte, le remboursement automatique et les e-mails de confirmation ne sont pas activés."},
+        {"heading": "Suivi et annulation", "text": "Le parcours implémenté est : à confirmer, confirmée, en préparation, prête, terminée. Le suivi affiche le statut fourni par le serveur. Une commande impayée en attente ou confirmée peut être annulée par l’équipe. Ne pas promettre une annulation ou un délai de livraison automatique."},
+        {"heading": "Mode de démonstration", "text": "En mode démonstration, les commandes sont locales, portent un numéro DEMO et ne sont jamais envoyées à un restaurant. Les données de panier fictives sont séparées de celles du mode connecté."}
+      ]
+    },
+    {
+      "id": "assistant-policy",
+      "title": "CHHIWA · Règles de réponse du chatbot",
+      "sections": [
+        {"heading": "Rôle", "text": "Chhiwa aide à explorer la carte et les FAQ. Il fournit les sources disponibles. En cas de manque d’information, il l’indique. Le ton est chaleureux, clair et bref."},
+        {"heading": "Informations fictives", "text": "Toute réponse reposant sur les PDF de ce dossier doit préciser que l’information est fictive et destinée à la démonstration. Ne pas mélanger des faits fictifs avec des informations de restaurant réel."},
+        {"heading": "Allergies", "text": "Ne jamais garantir l’absence d’allergènes ou de traces. Orienter vers la fiche du plat et l’équipe avant la commande. Ne pas transformer une étiquette végétarienne en garantie médicale."},
+        {"heading": "Actions et données privées", "text": "Le chatbot actuel ne modifie pas le panier, ne passe pas de commande et n’encaisse pas de paiement. Il ne doit jamais prétendre avoir réalisé ces actions. Ne pas demander de mot de passe, jeton, numéro de carte ou code bancaire."},
+        {"heading": "Préparation RAG", "text": "Ces PDF doivent être extraits en texte, découpés et associés à un identifiant de source et à leur version. Les embeddings doivent utiliser le même modèle et les mêmes dimensions pour les documents et les questions. L’ingestion des PDF et leur activation dans le chatbot ne sont pas encore implémentées."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Comprendre CHHIWA</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #25231f;
+        background: #faf9f6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 40px 24px 70px;
+      }
+      a {
+        color: #c73527;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo {
+        font-size: 32px;
+        color: #c73527;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 64px);
+        letter-spacing: -2px;
+        line-height: 1.05;
+        max-width: 750px;
+      }
+      h2 {
+        font-size: 25px;
+        margin: 0 0 16px;
+      }
+      p,
+      li {
+        font-size: 16px;
+        line-height: 1.7;
+      }
+      .intro {
+        color: #77736c;
+        max-width: 680px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #eeece6;
+        border-radius: 22px;
+        padding: 28px;
+        margin: 24px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .grid .card {
+        margin: 0;
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 20px;
+        background: #fff0ed;
+        padding: 8px 14px;
+        color: #c73527;
+        font-size: 12px;
+      }
+      button {
+        font: inherit;
+        border: 1px solid #e5e2dc;
+        background: white;
+        border-radius: 14px;
+        padding: 14px;
+        cursor: pointer;
+        min-height: 48px;
+      }
+      button[aria-pressed="true"] {
+        background: #c73527;
+        color: white;
+        border-color: #c73527;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #c73527;
+        outline-offset: 4px;
+      }
+      .steps {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .flow {
+        padding: 20px;
+        background: #fff8df;
+        border-radius: 14px;
+        min-height: 115px;
+        margin-top: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #eeece6;
+        font-size: 15px;
+      }
+      small {
+        color: #77736c;
+      }
+      .status {
+        font-size: 14px;
+        background: #fff0ed;
+        padding: 16px;
+        border-radius: 14px;
+      }
+      details {
+        padding: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      @media (max-width: 650px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 28px 18px;
+        }
+        .card {
+          padding: 22px;
+        }
+        .steps button {
+          flex: 1;
+        }
+        td,
+        th {
+          padding: 8px;
+        }
+        h1 {
+          letter-spacing: -1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="logo" href="/">chhiwa.</a><a href="/">Retour à l’app ↗</a>
+      </header>
+      <p class="pill">Le guide du projet · 5 minutes</p>
+      <h1>Le projet, sans prise de tête.</h1>
+      <p class="intro">
+        Le navigateur présente les plats. NestJS protège les règles. PostgreSQL
+        conserve les données. Le chatbot retrouve des informations avant de
+        répondre.
+      </p>
+      <section class="card">
+        <h2>1. Une base vectorielle, c’est quoi ?</h2>
+        <p>
+          Elle cherche des contenus <strong>proches par leur sens</strong>. Un
+          modèle transforme le texte en nombres, appelés <em>embeddings</em>.
+          Une question sur « un repas sans viande » peut alors retrouver une
+          fiche qui parle de « couscous végétarien ».
+        </p>
+        <p>
+          Dans CHHIWA, <strong>PostgreSQL + pgvector</strong> peut conserver à
+          la fois les tables classiques et ces vecteurs. Un vecteur aide à
+          retrouver du texte ; il ne garantit pas que ce texte soit vrai.
+        </p>
+        <div class="steps" aria-label="Étapes du RAG">
+          <button aria-pressed="true" data-step="0">1 · Préparer</button
+          ><button aria-pressed="false" data-step="1">2 · Retrouver</button
+          ><button aria-pressed="false" data-step="2">3 · Répondre</button>
+        </div>
+        <p class="flow" id="flow-description" aria-live="polite">
+          PDF → texte → petits morceaux → embeddings. On conserve aussi le
+          document, sa version et son statut fictif ou validé.
+        </p>
+        <p class="status">
+          Aujourd’hui : le chatbot recherche le menu et les FAQ en direct. La
+          recherche vectorielle existe côté base ; l’import des PDF et la
+          génération automatique des embeddings restent à brancher.
+        </p>
+      </section>
+      <section class="card">
+        <h2>2. NestJS et Next.js dans le backend</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>NestJS</th>
+              <th>Next.js</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Framework dédié aux applications serveur.</td>
+              <td>
+                Framework web basé sur React, avec du code serveur possible.
+              </td>
+            </tr>
+            <tr>
+              <td>Organise une API avec modules, contrôleurs et services.</td>
+              <td>
+                Peut servir des pages et des endpoints avec ses Route Handlers.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                CHHIWA l’utilise pour les comptes, les prix et les commandes.
+              </td>
+              <td>
+                CHHIWA ne l’utilise pas : le frontend actuel est du JavaScript
+                avec Vite.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Les deux peuvent traiter des requêtes HTTP. Le choix dépend surtout de
+          l’architecture ; ajouter Next.js n’est pas nécessaire pour faire
+          fonctionner ce projet.
+        </p>
+      </section>
+      <section class="card">
+        <h2>3. Les essentiels de NestJS</h2>
+        <div class="grid">
+          <div>
+            <strong>Controller = porte d’entrée</strong>
+            <p>
+              Associe une URL à une action : par exemple
+              <code>POST /orders</code>.
+            </p>
+          </div>
+          <div>
+            <strong>Service = logique métier</strong>
+            <p>
+              Vérifie le panier, calcule les prix et enregistre la commande.
+            </p>
+          </div>
+          <div>
+            <strong>Module = organisation</strong>
+            <p>Regroupe des fonctionnalités et déclare leurs dépendances.</p>
+          </div>
+          <div>
+            <strong>Guard + DTO = contrôle</strong>
+            <p>
+              Le guard vérifie qui agit. Le DTO valide la forme des données
+              reçues.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>4. Ce qu’il faut savoir du frontend</h2>
+        <p>
+          <strong>HTML</strong> structure l’écran, <strong>CSS</strong> applique
+          le design PEN et <strong>JavaScript</strong> gère les interactions.
+          <strong>Vite</strong> fournit le serveur de développement et construit
+          les fichiers de production.
+        </p>
+        <p>
+          Le panier reste dans le navigateur ; les données de commande réelles
+          restent sur le serveur. Le navigateur peut être modifié :
+          <strong>le backend recalcule toujours les prix</strong> et vérifie les
+          accès.
+        </p>
+        <p>
+          Le mode <code>?demo=1</code> est fictif et local. En mode connecté,
+          les appels passent par <code>/api/v1</code>. Les jetons privés ne
+          doivent jamais être partagés.
+        </p>
+      </section>
+      <section class="card">
+        <h2>5. Où trouver quoi ?</h2>
+        <p>
+          <code>chhiwa-web/</code> : interface et tests navigateur.<br /><code
+            >chhiwa-api/</code
+          >
+          : API NestJS, Prisma et tests serveur.<br /><code>design/</code> :
+          maquettes exportées.<br /><code>rag/</code> : sources et PDF fictifs
+          pour le futur RAG.<br /><code>faced_errors.md</code> : erreurs
+          observées et corrections.
+        </p>
+        <details>
+          <summary>Ce qui reste nécessaire avant une vraie ouverture</summary>
+          <p>
+            Vrais contenus, paiements carte, e-mails de récupération, contact,
+            politique légale validée, déploiement HTTPS et ingestion RAG. La
+            présence d’un écran ne signifie pas qu’un service externe est
+            activé.
+          </p>
+        </details>
+        <details>
+          <summary>Comment on vérifie le projet</summary>
+          <p>
+            Tests unitaires pour les calculs et transformations ; tests
+            navigateur pour les parcours ; tests système pour l’ensemble
+            navigateur → API → PostgreSQL. Les appels IA payants ne sont pas
+            nécessaires pour vérifier les contrats.
+          </p>
+        </details>
+      </section>
+      <footer>
+        <small
+          >Sources techniques :
+          <a href="https://github.com/pgvector/pgvector">pgvector</a> ·
+          <a href="https://docs.nestjs.com/controllers">NestJS</a> ·
+          <a href="https://nextjs.org/docs/app/getting-started/route-handlers"
+            >Next.js Route Handlers</a
+          >. L’état de CHHIWA décrit le code de ce dépôt.</small
+        >
+      </footer>
+    </main>
+    <script>
+      const descriptions = [
+        "PDF → texte → petits morceaux → embeddings. On conserve aussi le document, sa version et son statut fictif ou validé.",
+        "La question devient un vecteur. pgvector compare les vecteurs pour retrouver des morceaux pertinents. On filtre les sources autorisées et à jour.",
+        "Le chatbot utilise les morceaux retrouvés pour répondre et cite ses sources. Sans information fiable, il le dit et renvoie vers l’équipe.",
+      ];
+      document.querySelectorAll("[data-step]").forEach((button) =>
+        button.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-step]")
+            .forEach((b) =>
+              b.setAttribute("aria-pressed", String(b === button)),
+            );
+          document.querySelector("#flow-description").textContent =
+            descriptions[Number(button.dataset.step)];
+        }),
+      );
+    </script>
+  </body>
+</html>

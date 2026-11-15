@@ -1,0 +1,39 @@
+{
+  "version": "2026-11-16-demo-1",
+  "fictional": true,
+  "ingested": false,
+  "documents": [
+    {
+      "id": "restaurant-profile",
+      "title": "CHHIWA · Restaurant fictif : présentation et service",
+      "file": "pdfs/restaurant-profile.pdf",
+      "sha256": "de27da049f8e51506de1b669bd6a7ba600fcbacbc30d40a98b1d390e9ba02ef7",
+      "locale": "fr",
+      "fictional": true
+    },
+    {
+      "id": "menu-and-ingredients",
+      "title": "CHHIWA · Carte fictive et ingrédients",
+      "file": "pdfs/menu-and-ingredients.pdf",
+      "sha256": "d05fa0551745f98d1a03024a84060cfd6b18c217bb494e531b841f6bb05e0dff",
+      "locale": "fr",
+      "fictional": true
+    },
+    {
+      "id": "ordering-faq",
+      "title": "CHHIWA · Commander et suivre son repas",
+      "file": "pdfs/ordering-faq.pdf",
+      "sha256": "42c5e7caec288b63e483809dfc13e5c5175c51ec8fe17737343cb246566b985e",
+      "locale": "fr",
+      "fictional": true
+    },
+    {
+      "id": "assistant-policy",
+      "title": "CHHIWA · Règles de réponse du chatbot",
+      "file": "pdfs/assistant-policy.pdf",
+      "sha256": "b8856af9f3879f09cdbdcacfaf12fd1a7d7f38f1467ee7ed86b16b18a5914aa5",
+      "locale": "fr",
+      "fictional": true
+    }
+  ]
+}
