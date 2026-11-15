@@ -75,3 +75,42 @@ with an undefined-only decorator and verified rejection in integration tests.
 The replay response could use the version read before the competing turn
 committed. Re-read the version and verified concurrent retries return one message
 pair and the same updated version.
+
+## Playwright expected a different Chromium revision
+The installed test runner expected Chromium 1255, while this machine had revision
+1243. Added support for an explicit `CHHIWA_BROWSER_EXECUTABLE` in test tooling.
+
+## Chromium download exhausted local disk space
+The matching browser download failed with ENOSPC. Stopped the retrying download
+and reused the existing Chromium executable instead of deleting user files.
+
+## System test setup used an outdated dotenv entry point
+The first system run could not import `dotenv/lib/main.js` from the installed
+package. Replaced the internal package path with Node's built-in environment-file
+loader. This failure happened before any system test executed.
+
+## Logout could override the next navigation
+The first full order-to-staff system test exposed a race: the logout response
+could redirect to the home page after the user had opened login. Clear local
+credentials and navigate to login immediately, then await server revocation
+without another redirect. The test now waits for the visible login state.
+
+## Missing remote image displayed a broken picture
+A system fixture used an unavailable example image URL. Removed its network
+dependency and added a labeled mascot fallback for unavailable real menu photos.
+
+## Backend lint flagged a redundant spread
+The final baseline check reported an unnecessary object spread around the
+conditional Observe startup options. Passed the options object directly; startup
+behavior is unchanged.
+
+## Staff editor could discard unexposed ingredient details
+Review found that replacing an ingredient list from checkboxes alone could omit
+stored quantities and units. Preserve those values for retained ingredients and
+expose both vegetarian and vegan tags in the editor.
+
+## Concurrent API builds collided during Prisma generation
+The final API build and a system-suite startup both generated the same Prisma
+client directory, causing EEXIST before the suite started. Run builds that write
+the same generated directory sequentially; rerun the system suite after the
+standalone build has completed.

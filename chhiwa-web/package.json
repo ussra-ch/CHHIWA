@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
-    "test:system": "playwright test --project=system"
+    "test:system": "CHHIWA_SYSTEM=1 playwright test --project=system",
+    "docs:pdf": "node scripts/build-rag.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.0",

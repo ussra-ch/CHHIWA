@@ -1,0 +1,79 @@
+# CHHIWA frontend
+
+PEN-based responsive interface built with semantic HTML, CSS and JavaScript modules
+using Vite. No separate frontend framework is needed for this API-backed client.
+
+## Run
+
+```bash
+# Terminal 1: from chhiwa-api/
+npm run db:up
+npm run db:deploy
+npm run start:dev
+
+# Terminal 2: from chhiwa-web/
+npm ci
+npm run dev
+```
+
+Open the printed local URL. `/api/v1` is proxied to port 3000. For another backend,
+set `CHHIWA_API_PROXY` on the dev server, or set `VITE_API_BASE` at build time.
+Cross-origin production deployments also require the API's CORS allowlist.
+
+For a standalone fictional preview, append `?demo=1`. Demo baskets, checkout
+drafts and local orders are stored separately from connected-mode data. Demo
+orders never POST to the backend. No fake users are inserted in the database.
+
+## Implemented screens
+
+Home, filtered/paginated menu, dish detail and optional ingredient removal,
+persistent basket, quote/review/cash checkout, confirmation and tracking,
+registration/login/profile/password change, orders and reorder, help/story,
+contact/recovery service-status pages, draft legal pages, chatbot drawer/full
+page/history, staff dashboard/order processing/menu/category/ingredient/FAQ/source
+management and administrator role management.
+
+The UI uses actual API capabilities. Contact email delivery, recovery emails,
+card payments, automated account deletion/export, persistent store settings and
+PDF ingestion remain backend work and are never presented as successful actions.
+Menu/profile/FAQ are French-first; full translated and RTL runtime interfaces
+remain follow-up work. Design variants are represented through responsive layouts
+and application states rather than one source file per PEN frame.
+
+## Tests
+
+```bash
+npm test                  # dependency-free unit checks
+npm run test:e2e          # desktop and mobile browser journeys
+npm run test:system       # browser -> real API -> real PostgreSQL
+npm run build            # production bundle
+```
+
+Install a supported browser with `npx playwright install chromium`. If a matching
+download is unavailable, set `CHHIWA_BROWSER_EXECUTABLE` to an existing local
+Chromium executable. The system suite builds and starts its own API on port 3105
+and frontend on 4173. Stop other tests using 4173 first. It needs the nested API
+repository, its installed dependencies, `.env`, a running development database and
+applied migrations. Its fixtures have unique IDs and are removed afterward.
+It never resets the database and can consume sequence values. AI credentials are
+explicitly disabled in this suite, so no paid model requests are made.
+
+Browser traces/screenshots and JSON results are written into ignored
+`test-results/`. See the committed root `verification.md` for the completed run.
+
+## RAG PDFs and explainer
+
+`npm run docs:pdf` regenerates the four text-based PDFs and SHA-256 manifest under
+the root `rag/` directory from `rag/sources/documents.json`. Browser configuration
+uses the same environment variable as the tests. The PDFs are fictional fixtures,
+not automatically ingested chatbot sources.
+
+Open `/learn.html` for the short interactive explanation requested in prompts.md.
+Technical reference links are included on that page.
+
+## Deployment boundary
+
+This task implements the existing local repository and API integration. It does
+not publish the demo or expose the local database. Deploy `dist/` behind HTTPS
+with `/api/v1` forwarded to NestJS and validate real restaurant/legal content
+before launch. Routes use URL hashes, so static hosting does not need SPA rewrites.
