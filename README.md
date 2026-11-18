@@ -128,8 +128,11 @@ npm run db:generate  # Regenerate the Prisma client after schema changes
 npm run db:check     # Build and exercise all tables/vector search, then roll back test rows
 npm run db:studio    # Browse records in Prisma Studio
 npm run db:backup    # Save a custom-format pg_dump in ignored backups/
+npm run db:seed      # Add fictional meals and FAQs, preserving existing records
 npm run db:stop      # Stop the database while keeping its volume
 ```
+
+See [demo data](docs/DEMO-DATA.md) for the menu seed contents and rerun behavior.
 
 For future schema changes, use `npm run db:migrate -- --name describe_change`.
 Vector indexes, constraints, and triggers require explicit SQL in migrations;

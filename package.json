@@ -34,7 +34,8 @@
     "db:up": "docker compose up -d --wait",
     "db:stop": "docker compose stop",
     "db:backup": "node scripts/backup-database.mjs",
-    "admin:promote": "npm run build && node --env-file=.env scripts/promote-admin.mjs"
+    "admin:promote": "npm run build && node --env-file=.env scripts/promote-admin.mjs",
+    "db:seed": "npm run build && node --env-file=.env scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
