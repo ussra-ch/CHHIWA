@@ -1,4 +1,285 @@
 import { test, expect } from "@playwright/test";
+import catalog from "../src/demo-catalog.json" with { type: "json" };
+test("all pictures work and the hero includes meals without drinks", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#menu-dishes .dish")).toHaveCount(20);
+  await expect(page.locator(".hero-orbit-node")).toHaveCount(16);
+  for (const name of [
+    "Thé à la menthe",
+    "Jus d’orange",
+    "Citronnade maison",
+    "Eau gazeuse",
+  ]) {
+    await expect(
+      page
+        .locator(".hero-orbit")
+        .getByRole("button", { name: `Découvrir ${name}`, exact: true }),
+    ).toHaveCount(0);
+  }
+  await page
+    .getByRole("button", {
+      name: "Découvrir Tajine bœuf aux pruneaux",
+      exact: true,
+    })
+    .click();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  for (const item of catalog.items) {
+    expect(item.imageUrl).not.toContain("mascot");
+    const response = await page.request.get(item.imageUrl);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  }
+  await page
+    .getByRole("button", { name: "Découvrir Crème au lait", exact: true })
+    .click();
+  await expect(page.locator(".hero-orbit")).toHaveAttribute(
+    "data-active-dish",
+    "demo-creme-lait",
+  );
+  await expect(page.locator(".hero-orbit .hero-food")).toHaveAttribute(
+    "src",
+    /\/assets\/meals\/creme-lait\.jpg$/,
+  );
+  await expect(page.locator(".hero-discover")).toHaveAttribute(
+    "href",
+    "#/dish/demo-creme-lait",
+  );
+  const stage = page.locator("#menu-dishes");
+  await page
+    .getByRole("button", { name: "Plat précédent", exact: true })
+    .click();
+  await expect(stage.locator(".dish:visible h3")).toHaveText("Eau gazeuse");
+  await stage.getByRole("button", { name: "Ajouter +", exact: true }).click();
+  await page.goto("/?demo=1#/cart");
+  await expect(
+    page.getByRole("heading", { name: "Eau gazeuse", exact: true }),
+  ).toBeVisible();
+});
+test("all twenty meals and drinks are visible on Accueil and La carte", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#home-menu .catalog-card")).toHaveCount(20);
+  await expect(page.locator("#home-menu .catalog-group")).toHaveCount(6);
+  await page
+    .locator("#home-menu")
+    .getByRole("link", { name: "Boissons 4", exact: true })
+    .click();
+  await expect(page.locator("#home-menu-demo-boissons")).toBeInViewport();
+  await page.goto("/?demo=1#/menu");
+  await expect(page.locator("#full-menu .catalog-card")).toHaveCount(20);
+  await page
+    .getByRole("combobox", { name: "Catégorie", exact: true })
+    .selectOption("demo-boissons");
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page.locator("#full-menu .catalog-card")).toHaveCount(4);
+  await page
+    .getByRole("button", { name: "Ajouter Thé à la menthe", exact: true })
+    .click();
+  await page.goto("/?demo=1#/cart");
+  await expect(
+    page.getByRole("heading", { name: "Thé à la menthe", exact: true }),
+  ).toBeVisible();
+});
+test("connected menu loads every API page including items after the first fifty", async ({
+  page,
+}) => {
+  const items = Array.from({ length: 51 }, (_, index) => ({
+    ...catalog.items[0],
+    id: `test-${index}`,
+    name: `Plat ${index + 1}`,
+  }));
+  items[50] = {
+    ...catalog.items.at(-1),
+    id: "test-drink",
+    name: "Boisson de fin de carte",
+    imageUrl: null,
+  };
+  items[0].imageUrl = "/assets/hero.png";
+  const offsets = [];
+  await page.route("**/api/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    let json;
+    if (url.pathname.endsWith("/menu/items")) {
+      const offset = Number(url.searchParams.get("offset") || 0);
+      const limit = Number(url.searchParams.get("limit") || 20);
+      offsets.push(offset);
+      json = {
+        items: items.slice(offset, offset + limit),
+        total: items.length,
+      };
+    } else if (url.pathname.endsWith("/menu/categories"))
+      json = catalog.categories;
+    else if (url.pathname.endsWith("/faqs")) json = [];
+    else if (url.pathname.endsWith("/store"))
+      json = {
+        orderTypes: ["PICKUP"],
+        paymentMethods: ["CASH"],
+        currency: "MAD",
+      };
+    else
+      return route.fulfill({
+        status: 404,
+        json: { message: "Unknown test route" },
+      });
+    await route.fulfill({ json });
+  });
+  await page.goto("/#/menu");
+  await expect(page.locator("#full-menu .catalog-card")).toHaveCount(51);
+  await expect(
+    page
+      .locator(".catalog-card")
+      .filter({
+        has: page.getByRole("heading", {
+          name: "Boisson de fin de carte",
+          exact: true,
+        }),
+      })
+      .locator("img"),
+  ).toHaveAttribute("src", /\/assets\/meals\/eau-gazeuse\.jpg$/);
+  await expect(
+    page
+      .locator(".catalog-card")
+      .filter({
+        has: page.getByRole("heading", { name: "Plat 1", exact: true }),
+      })
+      .locator("img"),
+  ).toHaveAttribute("src", /\/assets\/hero\.png$/);
+  await expect(
+    page
+      .locator("#full-menu")
+      .getByRole("heading", { name: "Boisson de fin de carte", exact: true }),
+  ).toBeAttached();
+  expect(offsets).toContain(50);
+  await page
+    .getByRole("button", {
+      name: "Ajouter Boisson de fin de carte",
+      exact: true,
+    })
+    .click();
+  await page.goto("/#/cart");
+  await expect(
+    page.getByRole("heading", { name: "Boisson de fin de carte", exact: true }),
+  ).toBeVisible();
+});
+test("home hero rotates its dish wheel automatically and updates the featured link", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const mascot = page.locator(".greeting-tajine");
+  await expect(mascot).toHaveCSS("animation-name", "tajine-dance");
+  const separated = await page.evaluate(() => {
+    const mascot = document
+      .querySelector(".hero-greeter")
+      .getBoundingClientRect();
+    const controls = document
+      .querySelector(".hero-orbit-controls")
+      .getBoundingClientRect();
+    return (
+      mascot.right <= controls.left ||
+      mascot.left >= controls.right ||
+      mascot.bottom <= controls.top ||
+      mascot.top >= controls.bottom
+    );
+  });
+  expect(separated).toBe(true);
+  const hero = page.locator(".hero-orbit");
+  await hero.scrollIntoViewIfNeeded();
+  const initial = await hero.getAttribute("data-active-dish");
+  await expect(hero).not.toHaveAttribute("data-active-dish", initial, {
+    timeout: 10000,
+  });
+  const changed = await hero.getAttribute("data-active-dish");
+  await expect(hero.locator(".hero-discover")).toHaveAttribute(
+    "href",
+    `#/dish/${changed}`,
+  );
+  await expect(hero.locator("[data-hero-pause]")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(mascot).toHaveCSS("animation-name", "none");
+  await page
+    .getByRole("button", { name: "Plat vedette suivant", exact: true })
+    .click();
+  await expect(hero).not.toHaveAttribute("data-active-dish", changed);
+  expect(await hero.locator(".hero-food").getAttribute("alt")).toBeTruthy();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("Accueil automatically animates its featured dishes and can pause", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const stage = page.locator("#menu-dishes");
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveClass(/motion-ready/);
+  await expect(stage.locator(".dish:visible")).toHaveCount(1);
+  await expect(page.locator(".dish-position")).toContainText("2 /", {
+    timeout: 9000,
+  });
+  await page
+    .getByRole("button", { name: "Pause animation", exact: true })
+    .click();
+  const position = await page.locator(".dish-position").textContent();
+  await page.waitForTimeout(3800);
+  await expect(page.locator(".dish-position")).toHaveText(position);
+  await expect(
+    page.getByRole("button", { name: "Reprendre l’animation", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page
+    .getByRole("button", { name: "Reprendre l’animation", exact: true })
+    .click();
+  await page.waitForTimeout(3800);
+  await expect(page.locator(".dish-position")).toHaveText(position);
+});
+test("menu animates plates and text, cycles dishes and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?demo=1#/menu");
+  const stage = page.locator("#menu-dishes");
+  await expect(stage.locator(".dish:visible")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "Plats suivants", exact: true })
+    .click();
+  await expect
+    .poll(() =>
+      stage.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    )
+    .toBeGreaterThan(0);
+  await expect(stage.locator(".dish:visible")).toHaveCount(1);
+  await expect(stage.locator(".dish:visible h3")).toHaveText(
+    "Couscous au poulet",
+  );
+  await stage.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(stage.locator(".dish:visible")).toHaveCount(1);
+  await expect(stage.locator(".dish:visible h3")).toHaveText(
+    "Tajine poulet citron",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page
+    .getByRole("button", { name: "Plats précédents", exact: true })
+    .click();
+  await expect(stage.locator(".dish:visible h3")).toHaveText("Eau gazeuse");
+  expect(
+    await stage.evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBe(0);
+  await stage.getByRole("button", { name: "Ajouter +", exact: true }).click();
+  await page.goto("/?demo=1#/cart");
+  await expect(
+    page.getByRole("heading", { name: "Eau gazeuse" }),
+  ).toBeVisible();
+});
 test.beforeEach(async ({ page }) => {
   await page.goto("/?demo=1");
   await expect(
@@ -6,14 +287,20 @@ test.beforeEach(async ({ page }) => {
   ).toBeVisible();
 });
 test("PEN home has valid assets and fits its viewport", async ({ page }) => {
-  await expect(
-    page.getByText("Démonstration · Restaurant et prix fictifs"),
-  ).toBeVisible();
+  await expect(page.locator(".demo")).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await page.locator("img").evaluateAll((imgs) =>
+    Promise.all(
+      imgs.map(async (img) => {
+        img.loading = "eager";
+        await img.decode().catch(() => {});
+      }),
+    ),
+  );
   const images = await page
     .locator("img")
     .evaluateAll((imgs) =>
@@ -25,17 +312,17 @@ test("filters, customizes, persists and removes a basket line", async ({
   page,
 }) => {
   await page.goto("/?demo=1#/menu");
-  await page.getByLabel("Rechercher un plat").fill("couscous");
+  await page.getByLabel("Rechercher un plat").fill("Couscous au poulet");
   await page.getByRole("button", { name: "Rechercher", exact: true }).click();
   await expect(page.locator("article.dish")).toHaveCount(1);
   await page.getByRole("button", { name: "Ajouter +" }).click();
   await page.goto("/?demo=1#/cart");
   await expect(
-    page.getByRole("heading", { name: "Couscous aux sept légumes" }),
+    page.getByRole("heading", { name: "Couscous au poulet" }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Couscous aux sept légumes" }),
+    page.getByRole("heading", { name: "Couscous au poulet" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Retirer", exact: true }).click();
   await expect(
@@ -69,11 +356,9 @@ test("chat opens, answers with source links, and closes by keyboard", async ({
   await page.getByRole("button", { name: "Ouvrir le chatbot" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Un plat végétarien" }).click();
-  await expect(page.getByRole("log")).toContainText(
-    "Couscous aux sept légumes",
-  );
+  await expect(page.getByRole("log")).toContainText("Briouates aux légumes");
   await expect(
-    page.getByRole("link", { name: /Source : Couscous/ }),
+    page.getByRole("link", { name: /Source : Briouates/ }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -105,7 +390,7 @@ test("mobile navigation exposes menu and has no horizontal overflow", async ({
   }
   await page.goto("/?demo=1#/dish/demo-tajine");
   await expect(
-    page.getByRole("heading", { name: "Tajine citron & olives" }),
+    page.getByRole("heading", { name: "Tajine poulet citron" }),
   ).toBeVisible();
   expect(
     await page.evaluate(

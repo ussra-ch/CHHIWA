@@ -23,10 +23,19 @@ Cross-origin production deployments also require the API's CORS allowlist.
 For a standalone fictional preview, append `?demo=1`. Demo baskets, checkout
 drafts and local orders are stored separately from connected-mode data. Demo
 orders never POST to the backend. No fake users are inserted in the database.
+The preview catalog in `src/demo-catalog.json` contains the same twenty fictional
+recipes as the database seed (six categories, including four drinks). Accueil and
+La carte both show a complete category catalog alongside animated featured dishes.
+Connected mode reads every public menu API page; it never substitutes demo data.
+All twenty recipes have local pictures. Seventeen matching AI-generated menu
+pictures are in `public/assets/meals/`; existing food photos are retained. The hero
+wheel shows the sixteen food items, while the lower carousel and full catalog
+retain all twenty items including drinks. Missing connected-mode photo URLs
+resolve through `src/meal-images.json`, while staff-provided URLs take priority.
 
 ## Implemented screens
 
-Home, filtered/paginated menu, dish detail and optional ingredient removal,
+Home, complete filterable menu, dish detail and optional ingredient removal,
 persistent basket, quote/review/cash checkout, confirmation and tracking,
 registration/login/profile/password change, orders and reorder, help/story,
 contact/recovery service-status pages, draft legal pages, chatbot drawer/full

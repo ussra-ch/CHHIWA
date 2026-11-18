@@ -13,3 +13,18 @@ Moroccan restaurant ordering application with a menu assistant.
 The editable design is maintained in PEN as `CHHIWA.pen`. Exported designs are
 concepts; restaurant content, service areas, payment providers, and legal text
 require configuration before launch.
+
+## Clone both repositories
+
+Frontend/design and backend are kept in separate Git histories in the same GitHub
+repository: `main` contains this workspace, and `backend` contains the API.
+
+```sh
+git clone https://github.com/ussra-ch/CHHIWA.git
+cd CHHIWA
+git clone --branch backend --single-branch https://github.com/ussra-ch/CHHIWA.git chhiwa-api
+```
+
+Follow `chhiwa-api/README.md` for database setup and `chhiwa-web/README.md` to start
+the frontend. The nested API checkout is intentionally ignored by the root repo;
+commit and push API changes from inside `chhiwa-api/`.

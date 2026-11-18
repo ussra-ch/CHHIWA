@@ -1,0 +1,1152 @@
+{
+  "fictional": true,
+  "sourceVersion": "chhiwa-demo-v1",
+  "categories": [
+    {
+      "id": "demo-tajines",
+      "slug": "tajines",
+      "name": "Tajines",
+      "description": "Nos petits plats mijotés."
+    },
+    {
+      "id": "demo-couscous",
+      "slug": "couscous",
+      "name": "Couscous",
+      "description": "Semoule et légumes généreux."
+    },
+    {
+      "id": "demo-entrees",
+      "slug": "entrees",
+      "name": "Entrées",
+      "description": "À partager ou à savourer seul."
+    },
+    {
+      "id": "demo-grillades",
+      "slug": "grillades",
+      "name": "Grillades",
+      "description": "Brochettes et accompagnements."
+    },
+    {
+      "id": "demo-desserts",
+      "slug": "desserts",
+      "name": "Desserts",
+      "description": "Une petite touche sucrée."
+    },
+    {
+      "id": "demo-boissons",
+      "slug": "boissons",
+      "name": "Boissons",
+      "description": "Fraîcheur et thé à la menthe."
+    }
+  ],
+  "items": [
+    {
+      "id": "demo-tajine",
+      "slug": "tajine-poulet-citron",
+      "name": "Tajine poulet citron",
+      "price": "65.00",
+      "currency": "MAD",
+      "preparationMinutes": 25,
+      "dietaryTags": [],
+      "description": "Poulet mijoté au citron confit et aux olives. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-tajines",
+      "category": {
+        "id": "demo-tajines",
+        "slug": "tajines",
+        "name": "Tajines",
+        "description": "Nos petits plats mijotés."
+      },
+      "imageUrl": "/assets/tajine.png",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Poulet",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Poulet",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Citron confit",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Citron confit",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Olives",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Olives",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Coriandre",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Coriandre",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-couscous",
+      "slug": "couscous-poulet",
+      "name": "Couscous au poulet",
+      "price": "70.00",
+      "currency": "MAD",
+      "preparationMinutes": 25,
+      "dietaryTags": [],
+      "description": "Semoule de blé, poulet et légumes de saison. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-couscous",
+      "category": {
+        "id": "demo-couscous",
+        "slug": "couscous",
+        "name": "Couscous",
+        "description": "Semoule et légumes généreux."
+      },
+      "imageUrl": "/assets/couscous.png",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Semoule de blé",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Semoule de blé",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Poulet",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Poulet",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Carotte",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Carotte",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Courgette",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Courgette",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pois chiches",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pois chiches",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-briouates",
+      "slug": "briouates-legumes",
+      "name": "Briouates aux légumes",
+      "price": "35.00",
+      "currency": "MAD",
+      "preparationMinutes": 15,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Trois triangles croustillants aux légumes. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-entrees",
+      "category": {
+        "id": "demo-entrees",
+        "slug": "entrees",
+        "name": "Entrées",
+        "description": "À partager ou à savourer seul."
+      },
+      "imageUrl": "/assets/briouates.png",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Feuille de brick (blé)",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Feuille de brick (blé)",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Carotte",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Carotte",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Courgette",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Courgette",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-tajine-boeuf-pruneaux",
+      "slug": "tajine-boeuf-pruneaux",
+      "name": "Tajine bœuf aux pruneaux",
+      "price": "85.00",
+      "currency": "MAD",
+      "preparationMinutes": 30,
+      "dietaryTags": [],
+      "description": "Bœuf fondant, pruneaux et amandes. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-tajines",
+      "category": {
+        "id": "demo-tajines",
+        "slug": "tajines",
+        "name": "Tajines",
+        "description": "Nos petits plats mijotés."
+      },
+      "imageUrl": "/assets/meals/tajine-boeuf-pruneaux.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Bœuf",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Bœuf",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pruneaux",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pruneaux",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Amandes",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Amandes",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-tajine-legumes",
+      "slug": "tajine-legumes",
+      "name": "Tajine du jardin",
+      "price": "55.00",
+      "currency": "MAD",
+      "preparationMinutes": 25,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Carottes, courgettes et pommes de terre aux épices douces. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-tajines",
+      "category": {
+        "id": "demo-tajines",
+        "slug": "tajines",
+        "name": "Tajines",
+        "description": "Nos petits plats mijotés."
+      },
+      "imageUrl": "/assets/meals/tajine-legumes.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Carotte",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Carotte",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Courgette",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Courgette",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pomme de terre",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pomme de terre",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-tajine-agneau-abricots",
+      "slug": "tajine-agneau-abricots",
+      "name": "Tajine agneau abricots",
+      "price": "95.00",
+      "currency": "MAD",
+      "preparationMinutes": 30,
+      "dietaryTags": [],
+      "description": "Agneau mijoté, abricots secs et sésame. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-tajines",
+      "category": {
+        "id": "demo-tajines",
+        "slug": "tajines",
+        "name": "Tajines",
+        "description": "Nos petits plats mijotés."
+      },
+      "imageUrl": "/assets/meals/tajine-agneau-abricots.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Agneau",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Agneau",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Abricots secs",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Abricots secs",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Sésame",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Sésame",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-couscous-legumes",
+      "slug": "couscous-legumes",
+      "name": "Couscous végétal",
+      "price": "60.00",
+      "currency": "MAD",
+      "preparationMinutes": 25,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Semoule, pois chiches et légumes, sans bouillon animal. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-couscous",
+      "category": {
+        "id": "demo-couscous",
+        "slug": "couscous",
+        "name": "Couscous",
+        "description": "Semoule et légumes généreux."
+      },
+      "imageUrl": "/assets/meals/couscous-legumes.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Semoule de blé",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Semoule de blé",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pois chiches",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pois chiches",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Carotte",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Carotte",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Courgette",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Courgette",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-couscous-boeuf",
+      "slug": "couscous-boeuf",
+      "name": "Couscous au bœuf",
+      "price": "80.00",
+      "currency": "MAD",
+      "preparationMinutes": 30,
+      "dietaryTags": [],
+      "description": "Semoule de blé et bœuf avec légumes fondants. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-couscous",
+      "category": {
+        "id": "demo-couscous",
+        "slug": "couscous",
+        "name": "Couscous",
+        "description": "Semoule et légumes généreux."
+      },
+      "imageUrl": "/assets/meals/couscous-boeuf.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Semoule de blé",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Semoule de blé",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Bœuf",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Bœuf",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Carotte",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Carotte",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Courgette",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Courgette",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pois chiches",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pois chiches",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-zaalouk",
+      "slug": "zaalouk",
+      "name": "Zaalouk",
+      "price": "25.00",
+      "currency": "MAD",
+      "preparationMinutes": 10,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Aubergines et tomates confites, servi sans pain. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-entrees",
+      "category": {
+        "id": "demo-entrees",
+        "slug": "entrees",
+        "name": "Entrées",
+        "description": "À partager ou à savourer seul."
+      },
+      "imageUrl": "/assets/meals/zaalouk.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Aubergine",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Aubergine",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Persil",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Persil",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-taktouka",
+      "slug": "taktouka",
+      "name": "Taktouka",
+      "price": "25.00",
+      "currency": "MAD",
+      "preparationMinutes": 10,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Poivrons grillés et tomates, servi sans pain. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-entrees",
+      "category": {
+        "id": "demo-entrees",
+        "slug": "entrees",
+        "name": "Entrées",
+        "description": "À partager ou à savourer seul."
+      },
+      "imageUrl": "/assets/meals/taktouka.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Poivron",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Poivron",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-salade-marocaine",
+      "slug": "salade-marocaine",
+      "name": "Salade marocaine",
+      "price": "28.00",
+      "currency": "MAD",
+      "preparationMinutes": 10,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Tomates, poivrons, oignons et persil. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-entrees",
+      "category": {
+        "id": "demo-entrees",
+        "slug": "entrees",
+        "name": "Entrées",
+        "description": "À partager ou à savourer seul."
+      },
+      "imageUrl": "/assets/meals/salade-marocaine.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Poivron",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Poivron",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Persil",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Persil",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Huile d’olive",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Huile d’olive",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-brochettes-poulet",
+      "slug": "brochettes-poulet",
+      "name": "Brochettes de poulet",
+      "price": "65.00",
+      "currency": "MAD",
+      "preparationMinutes": 20,
+      "dietaryTags": [],
+      "description": "Poulet mariné, pommes de terre et salade de tomates. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-grillades",
+      "category": {
+        "id": "demo-grillades",
+        "slug": "grillades",
+        "name": "Grillades",
+        "description": "Brochettes et accompagnements."
+      },
+      "imageUrl": "/assets/meals/brochettes-poulet.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Poulet",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Poulet",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pomme de terre",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pomme de terre",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-kefta-grillee",
+      "slug": "kefta-grillee",
+      "name": "Kefta grillée",
+      "price": "70.00",
+      "currency": "MAD",
+      "preparationMinutes": 20,
+      "dietaryTags": [],
+      "description": "Bœuf haché aux herbes, pommes de terre et tomates. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-grillades",
+      "category": {
+        "id": "demo-grillades",
+        "slug": "grillades",
+        "name": "Grillades",
+        "description": "Brochettes et accompagnements."
+      },
+      "imageUrl": "/assets/meals/kefta-grillee.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Bœuf",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Bœuf",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Persil",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Persil",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Oignon",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Oignon",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Pomme de terre",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Pomme de terre",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Tomate",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Tomate",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Épices maison",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Épices maison",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-orange-menthe",
+      "slug": "orange-menthe",
+      "name": "Orange et menthe",
+      "price": "22.00",
+      "currency": "MAD",
+      "preparationMinutes": 5,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Quartiers d’orange fraîche et feuilles de menthe. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-desserts",
+      "category": {
+        "id": "demo-desserts",
+        "slug": "desserts",
+        "name": "Desserts",
+        "description": "Une petite touche sucrée."
+      },
+      "imageUrl": "/assets/meals/orange-menthe.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Orange",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Orange",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Menthe",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Menthe",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-briouates-amandes",
+      "slug": "briouates-amandes",
+      "name": "Briouates aux amandes",
+      "price": "30.00",
+      "currency": "MAD",
+      "preparationMinutes": 10,
+      "dietaryTags": ["VEGETARIAN"],
+      "description": "Trois douceurs aux amandes et au miel. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-desserts",
+      "category": {
+        "id": "demo-desserts",
+        "slug": "desserts",
+        "name": "Desserts",
+        "description": "Une petite touche sucrée."
+      },
+      "imageUrl": "/assets/meals/briouates-amandes.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Feuille de brick (blé)",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Feuille de brick (blé)",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Amandes",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Amandes",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Miel",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Miel",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Beurre",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Beurre",
+            "isAllergen": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-creme-lait",
+      "slug": "creme-lait",
+      "name": "Crème au lait",
+      "price": "25.00",
+      "currency": "MAD",
+      "preparationMinutes": 5,
+      "dietaryTags": ["VEGETARIAN"],
+      "description": "Petite crème maison au lait et à l’œuf. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-desserts",
+      "category": {
+        "id": "demo-desserts",
+        "slug": "desserts",
+        "name": "Desserts",
+        "description": "Une petite touche sucrée."
+      },
+      "imageUrl": "/assets/meals/creme-lait.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Lait",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Lait",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Œuf",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Œuf",
+            "isAllergen": true
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Sucre",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Sucre",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-the-menthe",
+      "slug": "the-menthe",
+      "name": "Thé à la menthe",
+      "price": "18.00",
+      "currency": "MAD",
+      "preparationMinutes": 5,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Thé vert à la menthe fraîche, sucre servi à part. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-boissons",
+      "category": {
+        "id": "demo-boissons",
+        "slug": "boissons",
+        "name": "Boissons",
+        "description": "Fraîcheur et thé à la menthe."
+      },
+      "imageUrl": "/assets/meals/the-menthe.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Thé vert",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Thé vert",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Menthe",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Menthe",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Sucre",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Sucre",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-jus-orange",
+      "slug": "jus-orange",
+      "name": "Jus d’orange",
+      "price": "22.00",
+      "currency": "MAD",
+      "preparationMinutes": 5,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Un verre d’orange pressée, sans sucre ajouté. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-boissons",
+      "category": {
+        "id": "demo-boissons",
+        "slug": "boissons",
+        "name": "Boissons",
+        "description": "Fraîcheur et thé à la menthe."
+      },
+      "imageUrl": "/assets/meals/jus-orange.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Orange",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Orange",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-citronnade",
+      "slug": "citronnade",
+      "name": "Citronnade maison",
+      "price": "20.00",
+      "currency": "MAD",
+      "preparationMinutes": 5,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Citron, menthe et une touche de sucre. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-boissons",
+      "category": {
+        "id": "demo-boissons",
+        "slug": "boissons",
+        "name": "Boissons",
+        "description": "Fraîcheur et thé à la menthe."
+      },
+      "imageUrl": "/assets/meals/citronnade.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Citron",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Citron",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Menthe",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Menthe",
+            "isAllergen": false
+          }
+        },
+        {
+          "ingredientId": "demo-ingredient-Sucre",
+          "isOptional": true,
+          "ingredient": {
+            "name": "Sucre",
+            "isAllergen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-eau-gazeuse",
+      "slug": "eau-gazeuse",
+      "name": "Eau gazeuse",
+      "price": "15.00",
+      "currency": "MAD",
+      "preparationMinutes": 2,
+      "dietaryTags": ["VEGETARIAN", "VEGAN"],
+      "description": "Une petite bouteille de 33 cl. Recette et prix fictifs de démonstration.",
+      "categoryId": "demo-boissons",
+      "category": {
+        "id": "demo-boissons",
+        "slug": "boissons",
+        "name": "Boissons",
+        "description": "Fraîcheur et thé à la menthe."
+      },
+      "imageUrl": "/assets/meals/eau-gazeuse.jpg",
+      "isAvailable": true,
+      "ingredients": [
+        {
+          "ingredientId": "demo-ingredient-Eau gazeuse",
+          "isOptional": false,
+          "ingredient": {
+            "name": "Eau gazeuse",
+            "isAllergen": false
+          }
+        }
+      ]
+    }
+  ]
+}

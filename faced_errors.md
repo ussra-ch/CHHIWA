@@ -114,3 +114,92 @@ The final API build and a system-suite startup both generated the same Prisma
 client directory, causing EEXIST before the suite started. Run builds that write
 the same generated directory sequentially; rerun the system suite after the
 standalone build has completed.
+
+## Local Docker engine stopped responding during demo data loading
+Docker commands and its health endpoint hung, and PostgreSQL could not start a
+seed transaction (P2028). Sandbox socket restrictions were retried with authorized
+access, but the engine still timed out. Stopped the stalled task processes and
+added a seed connection timeout. Loading and database verification remain pending
+until Docker Desktop is restarted. Resolved on 16 November 2026: with user
+authorization, terminated the unresponsive Docker processes and launched a fresh
+engine. PostgreSQL became healthy, the pre-seed backup succeeded, and loading
+created 20 menu items and 14 FAQs. A second run created zero duplicates; live
+catalog filters and chatbot menu/FAQ retrieval passed.
+
+## The menu reference’s motion was missing
+The first menu update copied static cards but did not implement the video’s plate
+transitions. Replaced row scrolling with a fixed stage, animated sliding/rotating
+plates, crossfading backdrops and staggered text transitions, with swipe and
+keyboard controls. Reduced-motion preferences skip these animations.
+
+## Animation check inspected both transitioning cards too early
+The browser test checked a single heading during the intentional overlap of the
+outgoing and incoming cards, causing a strict locator error. Wait for the
+transition to leave one visible card before checking its heading; separately
+verify that animations are running during the transition.
+
+## Preview recording expected a newer Playwright ffmpeg
+Video recording expected revision 1013 while the installed encoder was revision
+1011. Reusing the installed encoder through a temporary path did not produce a
+recording file. Created a motion preview from browser-rendered animation frames
+with the system ffmpeg instead, without downloading another encoder.
+
+## Featured dishes on Accueil still used static cards
+The motion initializer only found the carousel on La carte; the screenshot showed
+Accueil, whose featured dishes still used the original grid. Reused the animated
+stage on Accueil and added visible automatic cycling every 3.5 seconds while the
+stage is in view. Both pages include pause/resume controls. Automatic movement
+stops for reduced-motion preferences, hidden tabs and keyboard focus inside the
+stage. The timer is cleared when navigating to another page.
+
+## Full-width mobile hero backdrop exceeded its gutter
+The smoother hero backdrop initially extended 24px on each side, while the mobile
+page gutter is 22px. A viewport check caught the resulting horizontal overflow.
+Matched the backdrop extension to the actual gutter.
+
+## Pause-button edit used a duplicated relative path
+An edit ran inside `chhiwa-web` but prefixed paths with `chhiwa-web/` again, causing
+a file-not-found error before any edit. Corrected the paths and rebuilt successfully.
+
+## Meals and drinks were hidden by the preview fixture and API paging
+Preview mode had only three dishes, and the connected carousel requested twelve
+items at a time. Expanded the fictional fixture to the twenty seeded items and
+added category sections listing every returned item on Accueil and La carte.
+The frontend now reads all public API pages instead of hiding later drinks.
+
+## Category test used the wrong exact-label locator
+The new catalog test timed out locating the category dropdown by exact label text.
+Used its accessible combobox role/name instead; desktop and mobile interactions
+then successfully filtered drinks and added tea to the basket.
+
+## Existing local PostgreSQL was unavailable during a read-only check
+The optional database count check stalled and was stopped. No database data was
+changed. Catalog behavior was verified against the fictional seed snapshot and a
+paginated API fixture; this does not claim a fresh live PostgreSQL verification.
+
+## The local ffmpeg build has no WebP encoder
+The first asset optimization failed because libwebp is unavailable. Encoded the
+generated pictures as optimized 768px JPEGs instead, with no new dependency.
+
+## Photo metadata sync could not reach PostgreSQL
+The additive photo seed timed out with P2028 before committing. Missing photo
+URLs resolve through a frontend slug mapping, preserving custom staff URLs. The
+seed has the same mapping for its next successful run; no database sync is claimed.
+
+## Picture test compared an absolute URL with a relative path
+The image sanitizer correctly returns an absolute same-origin URL, so an exact
+relative-path assertion failed. Match the expected asset pathname instead.
+
+## Rotated wheel bounds caused mobile overflow at some angles
+The twenty-item wheel's rotated rectangle extended beyond the viewport even
+though the circular layout fitted. A dedicated clipping track now contains the
+wheel independently of the backdrop. Added a selection-angle overflow check.
+
+## Pre-push verification ran out of host disk space
+After Docker recovery, the combined browser/system run and API integration
+runner could not write temporary files (ENOSPC). Stopped the failed run and
+removed only task-created temporary preview media, preserving project assets,
+database backups and user files. Retrying the required connected checks in a
+smaller run with tracing disabled.
+The four connected system checks then passed, including meal-and-drink checkout
+and staff completion. Backend integration checks also passed on retry.

@@ -12,6 +12,11 @@ import {
   nextStatus,
 } from "./core.js";
 import * as fixture from "./demo.js";
+import mealImages from "./meal-images.json";
+const withMenuImage = (item) => ({
+  ...item,
+  imageUrl: item.imageUrl || mealImages[item.slug] || null,
+});
 
 const app = document.querySelector("#app");
 const cartKey = demo ? "chhiwa.cart.demo" : "chhiwa.cart";
@@ -78,15 +83,362 @@ function toast(text) {
 }
 function header() {
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-  return `${demo ? '<div class="demo">Démonstration · Restaurant et prix fictifs · Aucune commande réelle. <a href="?">Passer au mode connecté →</a></div>' : ""}<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/help", "Aide")}${state.user?.role !== "CUSTOMER" && state.user ? link("/staff", "Équipe") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
+  return `<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/help", "Aide")}${state.user?.role !== "CUSTOMER" && state.user ? link("/staff", "Équipe") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
 }
 const footer = () =>
   `<footer><div class="wrap footer">${link("/", "chhiwa.", "logo")}<div class="footer-links">${link("/story", "Notre histoire")}${link("/contact", "Contact")}${link("/privacy", "Confidentialité")}${link("/terms", "Conditions")}<a href="/learn.html">Comprendre le projet ↗</a></div><span>Du Maroc, avec amour ♡</span></div></footer><div class="mobile-nav" aria-label="Navigation mobile">${link("/", "Accueil")}${link("/menu", "La carte")}${link("/chat", "✦ Chhiwa")}${link("/account", "Compte")}</div><button class="chat-launch" data-action="open-chat" aria-label="Ouvrir le chatbot"><span>✦</span>Un coup de faim ?</button>`;
 function dish(item) {
-  return `<article class="dish">${link(`/dish/${item.id}`, `<img src="${e(safeImage(item.imageUrl || "/assets/tajine.png"))}" alt="${e(item.name)}" loading="lazy">`)}<div class="row"><h3>${link(`/dish/${item.id}`, e(item.name))}</h3><span class="price">${money(item.price)}</span></div><p class="muted">${e(item.description)}</p><div class="dish-foot"><span class="tag">${item.dietaryTags?.includes("VEGETARIAN") ? "Végétarien" : "Mijoté avec amour"}</span>${btn("Ajouter +", "add", "secondary small", `data-id="${e(item.id)}"`)}</div></article>`;
+  const image = e(safeImage(item.imageUrl || "/assets/mascot.png"));
+  const tag = item.dietaryTags?.includes("VEGAN")
+    ? "Vegan"
+    : item.dietaryTags?.includes("VEGETARIAN")
+      ? "Végétarien"
+      : "À savourer";
+  return `<article class="dish"><div class="dish-stage"><img class="dish-backdrop" src="${image}" alt="" loading="eager"><span class="tag dish-tag">${tag}</span>${link(`/dish/${item.id}`, `<img class="dish-plate" src="${image}" alt="${e(item.name)}" loading="eager">`, "dish-image-link")}</div><div class="dish-content"><h3>${link(`/dish/${item.id}`, e(item.name))}</h3><span class="price">${money(item.price)}</span><p class="muted">${e(item.description)}</p><div class="dish-foot">${btn("Ajouter +", "add", "dish-add", `data-id="${e(item.id)}"`)}${link(`/dish/${item.id}`, "Voir la recette ↗", "dish-recipe")}</div></div></article>`;
 }
 const callout = () =>
   `<div class="assistant-callout box"><img src="/assets/mascot.png" alt=""><div><h3>Une envie, pas encore une idée ?</h3><p class="muted">Dites à Chhiwa ce que vous aimez.</p></div>${btn("Aidez-moi à choisir ↗", "open-chat")}</div>`;
+async function loadAllMenu(filters = {}) {
+  const items = [];
+  let total;
+  do {
+    const query = new URLSearchParams({
+      ...filters,
+      limit: "50",
+      offset: String(items.length),
+    });
+    const result = await api(`/menu/items?${query}`);
+    total = result.total;
+    if (!result.items.length && items.length < total)
+      throw new Error("La carte a changé. Veuillez réessayer.");
+    items.push(...result.items.map(withMenuImage));
+  } while (items.length < total);
+  return { items, total };
+}
+function fullCatalog(items, id = "full-menu") {
+  if (!items.length) return "";
+  const groups = new Map(
+    state.categories.map((category) => [
+      category.id,
+      { ...category, items: [] },
+    ]),
+  );
+  for (const item of items) {
+    if (!groups.has(item.categoryId))
+      groups.set(item.categoryId, {
+        id: item.categoryId,
+        name: item.category?.name || "À découvrir",
+        items: [],
+      });
+    groups.get(item.categoryId).items.push(item);
+  }
+  const visible = [...groups.values()].filter(
+    (category) => category.items.length,
+  );
+  return `<section class="section full-catalog" id="${id}" aria-label="Tous les plats et boissons"><div class="section-head"><h2>Tous les plats & boissons.</h2><span class="muted">${items.length} articles</span></div><nav class="catalog-categories" aria-label="Parcourir les catégories">${visible.map((category) => `<a class="pill" href="#${route()}" data-action="catalog-category" data-target="${e(id)}-${e(category.id)}">${e(category.name)} <span>${category.items.length}</span></a>`).join("")}</nav>${visible.map((category) => `<section class="catalog-group" id="${e(id)}-${e(category.id)}"><h3 class="catalog-category-title">${e(category.name)} <span>${category.items.length}</span></h3><div class="catalog-grid">${category.items.map((item) => `<article class="catalog-card"><a href="#/dish/${e(item.id)}" class="catalog-photo"><img src="${e(safeImage(item.imageUrl || "/assets/mascot.png"))}" alt="${e(item.name)}" loading="lazy">${!item.imageUrl ? "<small>Photo à venir</small>" : ""}</a><div class="catalog-info"><h4>${link(`/dish/${item.id}`, e(item.name))}</h4><p>${e(item.description)}</p><div class="catalog-card-foot"><span class="price">${money(item.price)}</span>${btn("+", "add", "catalog-add", `data-id="${e(item.id)}" aria-label="Ajouter ${e(item.name)}"`)}</div></div></article>`).join("")}</div></section>`).join("")}</section>`;
+}
+let disposeDishMotion = () => {};
+let disposeHeroMotion = () => {};
+const heroMeals = () => {
+  const drinkCategories = new Set(
+    state.categories
+      .filter(
+        (category) =>
+          category.slug === "boissons" ||
+          category.name?.toLowerCase() === "boissons",
+      )
+      .map((category) => category.id),
+  );
+  const meals = state.items.filter(
+    (item) =>
+      !drinkCategories.has(item.categoryId) &&
+      item.category?.slug !== "boissons",
+  );
+  const photographed = meals.filter((item) => item.imageUrl);
+  return photographed.length ? photographed : meals;
+};
+function homeHeroStage() {
+  const meals = heroMeals();
+  const first = meals[0];
+  return `<div class="hero-stage hero-orbit" aria-label="Les plats tournent, les envies aussi"><div class="hero-orbit-sky"></div><div class="hero-orbit-track"><div class="hero-orbit-wheel ${meals.length > 8 ? "hero-orbit-many" : ""}">${Array.from(
+    { length: Math.max(meals.length, 6) },
+    (_, index) => {
+      const item = meals[index % meals.length];
+      if (!item) return "";
+      const angle = (index * Math.PI * 2) / Math.max(meals.length, 6);
+      return `<button type="button" class="hero-orbit-node" data-hero-index="${index % meals.length}" style="left:${50 + 44 * Math.sin(angle)}%;top:${50 - 44 * Math.cos(angle)}%" aria-label="Découvrir ${e(item.name)}"><img src="${e(safeImage(item.imageUrl || "/assets/mascot.png"))}" alt=""></button>`;
+    },
+  ).join(
+    "",
+  )}</div></div><img class="hero-food" src="${e(safeImage(first?.imageUrl || "/assets/hero.png"))}" alt="${e(first?.name || "Un tajine au citron confit et aux olives")}"><span class="sun-tag">Beldi & happy ✦</span><div class="hero-caption"><p class="eyebrow">Le chouchou de la maison</p><h3>${e(first?.name || "Tajine citron & olives")}</h3><span class="price hero-price">${first ? money(first.price) : ""}</span>${first ? link(`/dish/${first.id}`, "Découvrir ce plat ↗", "text-link hero-discover") : ""}</div><div class="hero-orbit-controls"><button class="icon-btn" type="button" data-hero-step="-1" aria-label="Plat vedette précédent">←</button><button class="icon-btn" type="button" data-hero-step="1" aria-label="Plat vedette suivant">→</button></div></div>`;
+}
+function initializeHeroMotion() {
+  const stage = document.querySelector(".hero-orbit");
+  const meals = heroMeals();
+  if (!stage || !meals.length) return;
+  let index = 0,
+    turn = 0,
+    busy = false;
+  const wheel = stage.querySelector(".hero-orbit-wheel");
+  const plate = stage.querySelector(".hero-food");
+  const caption = stage.querySelector(".hero-caption");
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const change = async (next) => {
+    if (busy || meals.length < 2 || next === index) return;
+    busy = true;
+    let steps = next - index;
+    if (Math.abs(steps) > meals.length / 2)
+      steps -= Math.sign(steps) * meals.length;
+    const direction = Math.sign(steps) || 1;
+    turn -= steps * (360 / Math.max(meals.length, 6));
+    index = (next + meals.length) % meals.length;
+    const meal = meals[index];
+    wheel.style.transform = `translateX(-50%) rotate(${turn}deg)`;
+    stage.querySelectorAll(".hero-orbit-node").forEach((node) => {
+      node.style.transform = `translate(-50%, -50%) rotate(${-turn}deg)`;
+      node.setAttribute(
+        "aria-pressed",
+        String(Number(node.dataset.heroIndex) === index),
+      );
+    });
+    const old = plate.cloneNode();
+    old.classList.add("hero-food-outgoing");
+    old.alt = "";
+    old.setAttribute("aria-hidden", "true");
+    plate.before(old);
+    plate.src = safeImage(meal.imageUrl || "/assets/mascot.png");
+    plate.alt = meal.name;
+    caption.querySelector("h3").textContent = meal.name;
+    caption.querySelector(".hero-price").textContent = money(meal.price);
+    caption.querySelector("a").href = `#/dish/${meal.id}`;
+    const animations = [];
+    if (!reduced()) {
+      const timing = {
+        duration: 950,
+        easing: "cubic-bezier(.22,.7,.2,1)",
+        fill: "both",
+      };
+      animations.push(
+        old.animate(
+          [
+            { opacity: 1, transform: "translateX(-50%) rotate(0) scale(1)" },
+            {
+              opacity: 0,
+              transform: `translateX(-50%) rotate(${-direction * 65}deg) scale(.7)`,
+            },
+          ],
+          timing,
+        ),
+      );
+      animations.push(
+        plate.animate(
+          [
+            {
+              opacity: 0,
+              transform: `translateX(-50%) rotate(${direction * 75}deg) scale(.65)`,
+            },
+            { opacity: 1, transform: "translateX(-50%) rotate(0) scale(1)" },
+          ],
+          timing,
+        ),
+      );
+      animations.push(
+        caption.animate(
+          [
+            { opacity: 0, transform: "translateY(12px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { ...timing, duration: 650 },
+        ),
+      );
+      await Promise.allSettled(
+        animations.map((animation) => animation.finished),
+      );
+    }
+    old.remove();
+    animations.forEach((animation) => animation.cancel());
+    busy = false;
+    stage.dataset.activeDish = meal.id;
+  };
+  stage.dataset.activeDish = meals[0].id;
+  stage.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.hasAttribute("data-hero-step"))
+      change(index + Number(button.dataset.heroStep));
+    if (button.hasAttribute("data-hero-index"))
+      change(Number(button.dataset.heroIndex));
+  });
+  const timer = setInterval(() => {
+    const rect = stage.getBoundingClientRect();
+    if (
+      !reduced() &&
+      !document.hidden &&
+      !stage.contains(document.activeElement) &&
+      rect.bottom > 100 &&
+      rect.top < innerHeight
+    )
+      change(index + 1);
+  }, 3800);
+  disposeHeroMotion = () => clearInterval(timer);
+}
+function initializeDishMotion() {
+  const stage = document.getElementById("menu-dishes");
+  if (!stage) return;
+  const cards = [...stage.querySelectorAll(".dish")];
+  if (!cards.length) return;
+  let current = 0;
+  let busy = false;
+  let paused = false;
+  let lastInteraction = 0;
+  stage.classList.add("motion-ready");
+  const status = document.createElement("p");
+  status.className = "dish-position";
+  status.setAttribute("aria-live", "polite");
+  stage.after(status);
+  const controls = document.createElement("div");
+  controls.className = "dish-motion-controls";
+  controls.innerHTML = `<button class="btn secondary small" type="button" data-step="-1" aria-label="Plat précédent">←</button><button class="btn secondary small" type="button" data-pause aria-pressed="false">Pause animation</button><button class="btn secondary small" type="button" data-step="1" aria-label="Plat suivant">→</button>`;
+  status.after(controls);
+  controls.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    lastInteraction = Date.now();
+    if (button.hasAttribute("data-step"))
+      stage.moveDish(Number(button.dataset.step));
+    else {
+      paused = !paused;
+      button.setAttribute("aria-pressed", String(paused));
+      button.textContent = paused ? "Reprendre l’animation" : "Pause animation";
+    }
+  });
+  const timer = setInterval(() => {
+    const rect = stage.getBoundingClientRect();
+    if (
+      !paused &&
+      !document.hidden &&
+      !stage.contains(document.activeElement) &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      Date.now() - lastInteraction > 4500 &&
+      rect.top < innerHeight - 100 &&
+      rect.bottom > 180
+    )
+      stage.moveDish(1, true);
+  }, 3500);
+  disposeDishMotion = () => clearInterval(timer);
+  const update = () => {
+    status.textContent = `${current + 1} / ${cards.length} · ${cards[current].querySelector("h3").textContent}`;
+    cards.forEach((card, index) => {
+      card.hidden = index !== current;
+      card.inert = index !== current;
+    });
+  };
+  update();
+  stage.moveDish = async (direction, automatic = false) => {
+    if (!automatic) lastInteraction = Date.now();
+    if (busy || cards.length < 2) return;
+    busy = true;
+    const outgoing = cards[current];
+    current = (current + direction + cards.length) % cards.length;
+    const incoming = cards[current];
+    const restoreFocus = outgoing.contains(document.activeElement);
+    outgoing.inert = true;
+    incoming.hidden = false;
+    incoming.inert = false;
+    incoming.classList.add("dish-incoming");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animations = [];
+    if (!reduced) {
+      const timing = {
+        duration: 720,
+        easing: "cubic-bezier(.22,.7,.2,1)",
+        fill: "both",
+      };
+      const animate = (card, selector, frames, options = timing) => {
+        animations.push(card.querySelector(selector).animate(frames, options));
+      };
+      animate(outgoing, ".dish-plate", [
+        { transform: "translateX(0) rotate(0)", opacity: 1 },
+        {
+          transform: `translateX(${-direction * 350}px) rotate(${-direction * 65}deg) scale(.8)`,
+          opacity: 0,
+        },
+      ]);
+      animate(incoming, ".dish-plate", [
+        {
+          transform: `translateX(${direction * 350}px) rotate(${direction * 65}deg) scale(.8)`,
+          opacity: 0,
+        },
+        { transform: "translateX(0) rotate(0) scale(1)", opacity: 1 },
+      ]);
+      animate(
+        outgoing,
+        ".dish-content",
+        [
+          { opacity: 1, transform: "translateY(0)" },
+          { opacity: 0, transform: "translateY(20px)" },
+        ],
+        { ...timing, duration: 260 },
+      );
+      animate(
+        incoming,
+        ".dish-content",
+        [
+          { opacity: 0, transform: "translateY(22px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { ...timing, delay: 180, duration: 460 },
+      );
+      animate(outgoing, ".dish-backdrop", [{ opacity: 0.22 }, { opacity: 0 }]);
+      animate(incoming, ".dish-backdrop", [{ opacity: 0 }, { opacity: 0.22 }]);
+      await Promise.allSettled(
+        animations.map((animation) => animation.finished),
+      );
+    }
+    incoming.classList.remove("dish-incoming");
+    update();
+    animations.forEach((animation) => animation.cancel());
+    busy = false;
+    if (restoreFocus && stage.isConnected) stage.focus({ preventScroll: true });
+  };
+  stage.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      stage.moveDish(event.key === "ArrowRight" ? 1 : -1);
+    }
+  });
+  let start;
+  stage.addEventListener("dragstart", (event) => event.preventDefault());
+  stage.addEventListener("pointerdown", (event) => {
+    start = { x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener("pointercancel", () => {
+    start = null;
+  });
+  stage.addEventListener("pointerup", (event) => {
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      stage.suppressDishClick = true;
+      stage.moveDish(dx < 0 ? 1 : -1);
+      setTimeout(() => {
+        stage.suppressDishClick = false;
+      }, 0);
+    }
+  });
+  stage.addEventListener(
+    "click",
+    (event) => {
+      if (stage.suppressDishClick) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true,
+  );
+}
 async function initialize() {
   if (demo) {
     Object.assign(state, {
@@ -107,7 +459,7 @@ async function initialize() {
     const [store, categories, result, faqs] = await Promise.all([
       api("/store"),
       api("/menu/categories"),
-      api("/menu/items?limit=50"),
+      loadAllMenu(),
       api("/faqs?locale=fr"),
     ]);
     Object.assign(state, {
@@ -131,7 +483,12 @@ async function initialize() {
 }
 async function getItem(id) {
   const known = state.items.find((item) => item.id === id);
-  return known || (demo ? null : api(`/menu/items/${encodeURIComponent(id)}`));
+  return (
+    known ||
+    (demo
+      ? null
+      : api(`/menu/items/${encodeURIComponent(id)}`).then(withMenuImage))
+  );
 }
 const apiUnavailable = () =>
   note(
@@ -140,7 +497,7 @@ const apiUnavailable = () =>
   ) +
   `<div class="actions">${btn("Réessayer", "retry")}<a class="btn secondary" href="?demo=1">Voir la démonstration</a></div>`;
 function home() {
-  return `<div class="hero"><div>${title("Bonjour les gourmands / مرحبا", "C’est l’heure<br>de se régaler.", "Un tajine qui mijote. Une table qui rassemble.<br>Vos envies, notre cuisine. Bessaha !")}<div class="actions">${link("/menu", "Explorer la carte ↗", "btn")}${link("/story", "Notre histoire ↓", "text-link")}</div></div><div class="hero-stage"><img class="hero-food" src="/assets/hero.png" alt="Un tajine au citron confit et aux olives"><span class="sun-tag">Beldi & happy ✦</span><img class="hero-mascot" src="/assets/mascot.png" alt="Notre tajine souriant"><div class="hero-caption"><p class="eyebrow">Le chouchou de la maison</p><h3>Tajine citron & olives</h3></div></div></div><div class="promise"><span>100% Beldi</span><span>✦</span><span>Généreux par nature</span><span>✦</span><span>À partager !</span></div><section class="section"><div class="section-head"><h2>Les chouchous de la maison.</h2>${link("/menu", "Toute la carte ↗", "text-link")}</div><div class="grid">${state.items.slice(0, 3).map(dish).join("")}</div>${!state.items.length ? apiUnavailable() : ""}</section>${callout()}<section class="section split equal"><div>${title("De notre cuisine à votre table", "Comme à la maison.<br>En plus chhiwa.")}<p class="lead">Le parfum des épices. Le temps d’un plat qui mijote. Et le plaisir de se retrouver.</p></div><div class="stack">${[
+  return `<div class="hero"><div>${title("Bonjour les gourmands / مرحبا", "C’est l’heure<br>de se régaler.", "Un tajine qui mijote. Une table qui rassemble.<br>Vos envies, notre cuisine. Bessaha !")}<div class="actions">${link("/menu", "Explorer la carte ↗", "btn")}${link("/story", "Notre histoire ↓", "text-link")}</div><div class="hero-greeter"><div class="mascot-performer"><img class="greeting-tajine" src="/assets/mascot.png" alt="Notre tajine souriant"><span class="mascot-ground" aria-hidden="true"></span></div><p class="mascot-bubble">Bessaha !<span>Une bonne dose de bonheur.</span></p></div></div>${homeHeroStage()}</div><div class="promise"><span>100% Beldi</span><span>✦</span><span>Généreux par nature</span><span>✦</span><span>À partager !</span></div><section class="section"><div class="section-head"><h2>Les chouchous de la maison.</h2>${link("/menu", "Toute la carte ↗", "text-link")}</div><div class="dish-carousel" id="menu-dishes" role="region" aria-label="Les chouchous animés" tabindex="0">${state.items.map(dish).join("")}</div>${!state.items.length ? apiUnavailable() : ""}</section>${fullCatalog(state.items, "home-menu")}${callout()}<section class="section split equal"><div>${title("De notre cuisine à votre table", "Comme à la maison.<br>En plus chhiwa.")}<p class="lead">Le parfum des épices. Le temps d’un plat qui mijote. Et le plaisir de se retrouver.</p></div><div class="stack">${[
     ["01", "Des recettes qui ont une histoire"],
     ["02", "Le temps de bien faire"],
     ["03", "Le plaisir, ça se partage"],
@@ -166,28 +523,29 @@ async function menu() {
     items = fixture.items.filter(
       (item) =>
         (!state.category || item.categoryId === state.category) &&
-        (!state.vegetarian || item.dietaryTags.includes("VEGETARIAN")) &&
+        (!state.vegetarian ||
+          item.dietaryTags.some((tag) =>
+            ["VEGETARIAN", "VEGAN"].includes(tag),
+          )) &&
         `${item.name} ${item.description}`
           .toLowerCase()
           .includes(state.search.toLowerCase()),
     );
     total = items.length;
   } else {
-    const q = new URLSearchParams({
-      limit: "12",
-      offset: String(state.offset),
+    const filters = {
       ...(state.search ? { search: state.search } : {}),
       ...(state.category ? { categoryId: state.category } : {}),
       ...(state.vegetarian ? { vegetarian: "true" } : {}),
-    });
-    const result = await api(`/menu/items?${q}`);
+    };
+    const result = await loadAllMenu(filters);
     items = result.items;
     total = result.total;
     for (const item of items) {
       if (!state.items.some((i) => i.id === item.id)) state.items.push(item);
     }
   }
-  return `${title("La carte", "Alors, qu’est-ce qui vous fait envie ?", "Des recettes beldi, des assiettes généreuses. Trouvez votre prochain coup de cœur.")}<form data-form="filters" class="search">${field("search", "Rechercher un plat", state.search, "search", 'maxlength="100"')}${select("category", "Catégorie", [["", "Tout goûter"], ...state.categories.map((c) => [c.id, c.name])], state.category)}<label class="check"><input type="checkbox" name="vegetarian" ${state.vegetarian ? "checked" : ""}> Végétarien</label><button class="btn">Rechercher</button></form>${callout()}<div class="section-head"><h2>Les incontournables</h2><span class="muted">${total} plat${total !== 1 ? "s" : ""}</span></div><div class="grid">${items.map(dish).join("")}</div>${!items.length ? empty("Pas encore au menu.", "Essayez un autre mot ou retirez les filtres.", btn("Réinitialiser les filtres", "clear-filters")) : ""}<div class="pagination">${state.offset ? btn("← Précédent", "previous") : ""}${!demo && state.offset + 12 < total ? btn("Suivant →", "next") : ""}</div>${note("Une allergie ? Consultez la fiche et confirmez les risques de traces avec l’équipe.")}`;
+  return `${title("La carte", "Alors, qu’est-ce qui vous fait envie ?", "Des recettes beldi, des assiettes généreuses. Trouvez votre prochain coup de cœur.")}<form data-form="filters" class="search">${field("search", "Rechercher un plat", state.search, "search", 'maxlength="100"')}${select("category", "Catégorie", [["", "Tout goûter"], ...state.categories.map((c) => [c.id, c.name])], state.category)}<label class="check"><input type="checkbox" name="vegetarian" ${state.vegetarian ? "checked" : ""}> Végétarien</label><button class="btn">Rechercher</button></form>${callout()}<div class="section-head"><h2>Les incontournables</h2><span class="muted">${total} plat${total !== 1 ? "s" : ""} et boissons</span></div><div class="menu-browse"><p class="muted">Faites défiler, trouvez votre coup de cœur.</p><div class="actions">${btn("←", "browse-dishes", "secondary small", 'data-direction="-1" aria-label="Plats précédents" aria-controls="menu-dishes"')}${btn("→", "browse-dishes", "secondary small", 'data-direction="1" aria-label="Plats suivants" aria-controls="menu-dishes"')}</div></div><div class="dish-carousel" id="menu-dishes" role="region" aria-label="Plats à découvrir" tabindex="0">${items.map(dish).join("")}</div>${!items.length ? empty("Pas encore au menu.", "Essayez un autre mot ou retirez les filtres.", btn("Réinitialiser les filtres", "clear-filters")) : ""}${fullCatalog(items)}${note("Une allergie ? Consultez la fiche et confirmez les risques de traces avec l’équipe.")}`;
 }
 async function detail(id) {
   const item = await getItem(id);
@@ -533,6 +891,8 @@ async function page() {
   return notFound();
 }
 async function render() {
+  disposeDishMotion();
+  disposeHeroMotion();
   const id = ++renderId;
   app.innerHTML =
     header() +
@@ -542,6 +902,8 @@ async function render() {
     const html = await page();
     if (id !== renderId) return;
     document.querySelector("#main").innerHTML = html;
+    initializeDishMotion();
+    initializeHeroMotion();
   } catch (error) {
     if (id !== renderId) return;
     document.querySelector("#main").innerHTML =
@@ -591,7 +953,11 @@ async function sendMessage(content) {
     if (demo) {
       const vegetarian = /végét|veget/i.test(content);
       const selected = vegetarian
-        ? fixture.items[1]
+        ? fixture.items.find((item) =>
+            item.dietaryTags.some((tag) =>
+              ["VEGETARIAN", "VEGAN"].includes(tag),
+            ),
+          )
         : fixture.items.find((item) =>
             content
               .toLowerCase()
@@ -708,6 +1074,21 @@ document.addEventListener("click", async (event) => {
       return render();
     }
     if (action === "refresh") return render();
+    if (action === "catalog-category") {
+      event.preventDefault();
+      document.getElementById(target.dataset.target)?.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "start",
+      });
+      return;
+    }
+    if (action === "browse-dishes") {
+      const list = document.getElementById("menu-dishes");
+      await list?.moveDish?.(Number(target.dataset.direction));
+      return;
+    }
     if (action === "add") {
       const item = await getItem(target.dataset.id);
       return add(item);

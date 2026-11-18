@@ -68,6 +68,112 @@ frontend README. Playwright raw reports/traces remain in ignored test-results/.
 
 ## Run the result
 
+### Menu reference update — 16 November 2026
+
+Corrected the initial static interpretation of the supplied Pinterest video.
+The menu now uses a single stage: plates slide and rotate in/out, photo backdrops
+crossfade, and text fades with a staggered entrance. Swipe gestures, arrow buttons
+and left/right keyboard keys cycle through dishes, wrapping at the ends. Inactive
+cards are hidden/inert and reduced-motion preferences skip animation. Existing
+filtering and server pagination are preserved. Production build and all 20
+desktop/mobile browser tests passed, including checks of running animations,
+keyboard navigation, reduced motion and adding a later dish to the basket.
+An additional browser drag check confirmed swiping does not follow image links.
+Screenshots are in `design/implementation/menu-desktop.png` and `menu-mobile.png`.
+`menu-motion.mp4` samples browser-rendered transition frames using the system
+encoder; it is a motion preview, not a real-time screen recording.
+
+Follow-up: the user’s screenshot showed Accueil, whose featured grid had been
+missed. Accueil now uses the same animated stage. Both pages automatically cycle
+visible dishes every 3.5 seconds and expose pause/resume controls; reduced motion
+disables automatic cycling. New desktop/mobile tests verify actual unattended
+changes on Accueil, pause behavior and reduced-motion behavior. The updated
+production build and all 22 browser tests pass.
+
+### Home hero orbit reference
+
+Applied the next Pinterest reference to the hero itself: a peach semicircular
+backdrop, rotating ring of dish thumbnails and a large rotating/crossfading
+featured plate. Name, MAD price and recipe link follow the selected database/demo
+dish. Automatic cycling runs every 3.8 seconds while visible; thumbnail selection,
+previous/next and pause controls also work. Timers stop on navigation and reduced
+motion disables automatic rotation and transitions. The production build and all
+24 desktop/mobile browser checks passed, including automatic hero changes and
+matching recipe links. Visual captures are `hero-orbit-desktop.png` and
+`hero-orbit-mobile.png` under `design/implementation/`.
+
+### Full meals and drinks catalog — 18 November 2026
+
+Accueil and La carte now list all returned items in visible category sections,
+including the four drinks, with prices, recipe links and add buttons. The animated
+featured stages remain. The preview contains all twenty fictional seed recipes;
+previous three-item preview names/ingredients were replaced by the seed snapshot.
+The connected frontend loads all API pages rather than twelve items per screen.
+Both modes support category/search/vegetarian filtering, and demo vegetarian chat
+selects explicitly tagged recipes rather than a hardcoded array position.
+
+Validation: 28 desktop/mobile browser tests, six frontend unit tests and production
+build passed. Browser checks cover 20 visible overview cards, six categories,
+drinks filtering, adding tea, category jumps and a 51-item API fixture requiring a
+second page. Screenshots are `catalog-1440.png` and `catalog-390.png`. A read-only
+local PostgreSQL check could not complete and was stopped; no new live-database
+verification or database mutation is claimed for this frontend update.
+
+### Pictures and complete home carousels — 18 November 2026
+
+Generated seventeen individual representative food/drink pictures and saved
+optimized 768px JPEGs locally, retaining the original three photos. All twenty
+preview items now have matching pictures. Both the hero wheel and home featured
+carousel include the full catalog. Wheel spacing/rotation adapts to the number of
+items, and a clipping track prevents overflow at different rotation angles.
+
+Connected-mode items without a photo use the local slug mapping; custom staff
+photo URLs are preserved. The additive backend seed shares the mapping and fills
+only missing URLs. Its attempted run failed with P2028 while PostgreSQL was
+unreachable, so database URL synchronization remains pending. No database changes
+are claimed. Frontend image lookup works without that metadata backfill once the
+API is available.
+
+Validation: 30 browser tests and six unit tests passed. After the final wheel
+containment change, all eight affected desktop/mobile browser checks also passed.
+Checks cover image HTTP responses, selecting newly photographed dishes and the
+last drink in both carousels, drink basket actions, full API pagination, missing
+database-photo fallback and custom-photo preservation. Desktop/mobile visual
+captures are `all-meals-hero-*`, `all-meals-carousel-*`, and `drink-pictures-*` in
+`design/implementation/`. Production build and seed script syntax checks passed.
+
+Follow-up: removed the Boissons category from the hero wheel only. It now cycles
+through sixteen food items; the lower home carousel and complete catalog keep all
+twenty items. Four affected desktop/mobile checks and the production build pass.
+
+### Pre-chatbot checkpoint — 18 November 2026
+
+Docker's stalled engine was restarted and the existing PostgreSQL container became
+healthy. A fresh local backup was saved under the ignored API `backups/` directory.
+Both committed migrations are applied. The seed added seventeen missing photo
+URLs and created zero meals; a direct database/file check verified all twenty
+available recipes have pictures. The earlier photo-sync blocker is resolved.
+
+The connected browser → NestJS → PostgreSQL journey now orders a 65 MAD meal and
+an 18 MAD drink, verifies the server total of 83 MAD and both persisted lines,
+checks private tracking, and completes the staff flow through confirmation,
+preparation, ready, cash received and completion. All test records are cleaned up.
+Guest tracking, sourced chat persistence and staff metadata preservation also pass.
+
+The initial combined regression attempt exhausted host disk space (ENOSPC).
+Only task-created temporary preview media was removed. Connected system checks
+were rerun separately with tracing disabled and passed; the backend integration
+suite passed on retry. Database backups, final assets and user files were retained.
+
+The API checkpoint is on local branch `backend`; frontend/design/docs are on
+`main`. Both target `https://github.com/ussra-ch/CHHIWA.git`, as requested. The root
+README documents cloning the backend branch into the ignored nested API checkout.
+
+Final checkpoint results: 30 desktop/mobile browser tests, four connected system
+tests, six frontend unit tests, eleven backend unit tests and eleven backend
+integration tests passed (**62 total**). Both production builds, backend lint,
+seed script syntax, image-map checks and Git whitespace checks passed.
+
 Start the API on port 3000 and run `npm run dev` from `chhiwa-web/`. Open the
 printed URL normally for connected mode or append `?demo=1` for the standalone
 fictional preview. Open `/learn.html` for the explainer. Development servers used

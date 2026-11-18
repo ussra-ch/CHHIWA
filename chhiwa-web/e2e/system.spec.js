@@ -4,7 +4,7 @@ import { DatabaseService } from "../../chhiwa-api/dist/database/database.service
 process.loadEnvFile("../chhiwa-api/.env");
 const db = new DatabaseService();
 const marker = randomUUID();
-let category, item, customer, staff, guestOrder, ingredient;
+let category, item, drink, customer, staff, guestOrder, ingredient;
 const password = "Only-test-password-123";
 test.beforeAll(async () => {
   await db.$connect();
@@ -29,6 +29,15 @@ test.beforeAll(async () => {
           isOptional: true,
         },
       },
+    },
+  });
+  drink = await db.menuItem.create({
+    data: {
+      categoryId: category.id,
+      name: `System Mint Tea ${marker}`,
+      slug: `system-drink-${marker}`,
+      price: "18.00",
+      dietaryTags: ["VEGAN"],
     },
   });
 });
@@ -60,7 +69,7 @@ test.afterAll(async () => {
   await db.user.deleteMany({ where: { id: { in: users } } });
   await db.$disconnect();
 });
-test("browser registration → server-priced order → private tracking → staff completion", async ({
+test("browser registration → meal and drink → server-priced order → private tracking → staff completion", async ({
   page,
   request,
 }) => {
@@ -76,21 +85,30 @@ test("browser registration → server-priced order → private tracking → staf
   customer = (await db.user.findUniqueOrThrow({ where: { email } })).id;
   await page.goto(`/#/dish/${item.id}`);
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto(`/#/dish/${drink.id}`);
+  await page.getByRole("button", { name: "Ajouter au panier" }).click();
   await page.goto("/#/checkout");
   await page.getByLabel("Téléphone (E.164)").fill("+212600000001");
   await page.getByRole("button", { name: "Vérifier et continuer" }).click();
   await expect(
     page.getByRole("heading", { name: "On passe à table ?" }),
   ).toBeVisible();
-  await expect(page.locator(".summary .total")).toContainText("65");
+  await expect(page.locator(".summary .total")).toContainText("83");
   await page.getByRole("checkbox", { name: "J’accepte" }).check();
   await page.getByRole("button", { name: "Confirmer ma commande" }).click();
   await expect(
     page.getByRole("heading", { name: "C’est parti en cuisine !" }),
   ).toBeVisible();
   const orderId = new URL(page.url()).hash.split("/").at(-1);
-  const saved = await db.order.findUniqueOrThrow({ where: { id: orderId } });
-  expect(saved.total.toFixed(2)).toBe("65.00");
+  const saved = await db.order.findUniqueOrThrow({
+    where: { id: orderId },
+    include: { items: true },
+  });
+  expect(saved.total.toFixed(2)).toBe("83.00");
+  expect(saved.items).toHaveLength(2);
+  expect(saved.items.map((line) => line.menuItemId).sort()).toEqual(
+    [item.id, drink.id].sort(),
+  );
   expect(saved.userId).toBe(customer);
   expect((await request.get(`/api/v1/orders/${orderId}`)).status()).toBe(404);
   const staffEmail = `staff-${marker}@example.com`;
