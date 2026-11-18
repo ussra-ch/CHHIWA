@@ -174,6 +174,12 @@ tests, six frontend unit tests, eleven backend unit tests and eleven backend
 integration tests passed (**62 total**). Both production builds, backend lint,
 seed script syntax, image-map checks and Git whitespace checks passed.
 
+The frontend feature checkpoint `493c5a3` was pushed to `main`, and the API
+checkpoint `670b6ba` was pushed to `backend` in the same GitHub repository.
+Only source/assets/docs were published; local environment files and database
+backups remain ignored. Test-owned application servers were stopped; the healthy
+local PostgreSQL container remains running.
+
 Start the API on port 3000 and run `npm run dev` from `chhiwa-web/`. Open the
 printed URL normally for connected mode or append `?demo=1` for the standalone
 fictional preview. Open `/learn.html` for the explainer. Development servers used

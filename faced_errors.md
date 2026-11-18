@@ -203,3 +203,9 @@ database backups and user files. Retrying the required connected checks in a
 smaller run with tracing disabled.
 The four connected system checks then passed, including meal-and-drink checkout
 and staff completion. Backend integration checks also passed on retry.
+
+## First HTTPS push had no Git credential available
+The initial push could not obtain an HTTPS username. The existing GitHub CLI
+login and SSH key were valid outside the sandbox. Used the CLI credential helper
+for the initial main push, then set both repository remotes to verified SSH
+authentication. No access token was written into the repository.
