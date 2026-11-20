@@ -246,3 +246,20 @@ Adding three rapid turns brought the integration suite over the existing 12-mess
 per-minute IP quota. Kept production limits intact and exercised the extra
 conversation at the service layer against real PostgreSQL transactions; existing
 HTTP/controller checks still run. All 13 integration tests then passed.
+
+## Credential-looking text in the local prompts file
+A user-added line in prompts.md resembled an API credential. Excluded that file
+from commits and pushes; no credential value was copied into project code or
+published. Keep provider keys only in the ignored backend environment file.
+
+## Staff regression expected the previous menu heading
+The new menu workspace replaced “Le goût, à jour.” with “Une carte qui donne
+envie.”. The connected edit succeeded but the test waited for the retired heading.
+Updated the assertion and expanded the regression to cover bundled photos and
+preparation minutes as well as tags and ingredient quantities.
+
+## Bundled dish photos blocked the HTTPS photo editor
+Seeded image paths use /assets while editable remote photos require HTTPS. A
+bundled path prefilled into a URL input failed browser validation. Show the
+current image separately and leave the replacement URL empty for bundled photos;
+omitting a replacement preserves the stored image during updates.

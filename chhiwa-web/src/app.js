@@ -1,4 +1,15 @@
 import "./style.css";
+import {
+  adminLayout,
+  adminDashboard,
+  adminOrders,
+  adminOrder,
+  adminMenu,
+  adminSettings,
+  adminDemoSection,
+  adminClick,
+  adminSubmit,
+} from "./admin.js";
 import { respond } from "./assistant.ts";
 import { api, demo } from "./api.js";
 import {
@@ -84,7 +95,7 @@ function toast(text) {
 }
 function header() {
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-  return `<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/help", "Aide")}${state.user?.role !== "CUSTOMER" && state.user ? link("/staff", "Équipe") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
+  return `<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/help", "Aide")}${state.user?.role !== "CUSTOMER" && state.user ? link("/admin", "Le comptoir") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
 }
 const footer = () =>
   `<footer><div class="wrap footer">${link("/", "chhiwa.", "logo")}<div class="footer-links">${link("/story", "Notre histoire")}${link("/contact", "Contact")}${link("/privacy", "Confidentialité")}${link("/terms", "Conditions")}<a href="/learn.html">Comprendre le projet ↗</a></div><span>Du Maroc, avec amour ♡</span></div></footer><div class="mobile-nav" aria-label="Navigation mobile">${link("/", "Accueil")}${link("/menu", "La carte")}${link("/chat", "✦ Chhiwa")}${link("/account", "Compte")}</div><button class="chat-launch" data-action="open-chat" aria-label="Ouvrir le chatbot"><span>✦</span>Un coup de faim ?</button>`;
@@ -667,7 +678,7 @@ const notFound = () =>
   );
 
 function chatContent() {
-  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>M3ak bach tkhtar · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Salam! Ana Chhiwa.</h2><p>Chno chahiti lyoum? Goul lia l-budget w ila 3ndek chi allergie. N9der nhder m3ak b darija.</p><div class="stack">${btn("Un plat végétarien 🌿", "suggest", "secondary", `data-text="Un plat végétarien"`)}${btn("Aidez-moi à choisir 🍽", "suggest", "secondary", `data-text="Aide-moi à choisir un plat"`)}${btn("Vos horaires ?", "suggest", "secondary", `data-text="À quelle heure ouvrez-vous et fermez-vous ?"`)}${btn("J’ai une allergie", "suggest", "secondary", `data-text="J’ai une allergie"`)}</div>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.recommendations?.length ? `<div class="chat-picks">${m.metadata.recommendations.map(p => link(`/dish/${encodeURIComponent(p.id)}`, `<strong>${e(p.name)}</strong><span>${money(p.price)} · Voir le plat ↗</span>`, "chat-pick")).join("")}</div>` : ""}${m.metadata?.sources?.length ? `<div class="sources">${m.metadata.sources.map((s) => link(s.type === "MENU_ITEM" ? `/dish/${s.id}` : "/help", `Source : ${e(s.title)} ↗`)).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa kaychof l-menu…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Kteb b darija, français, العربية…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form><p>Chhiwa y9der yghlet. Ila 3ndek allergie, t2ekked m3a l-equipe.</p></div>`;
+  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>M3ak bach tkhtar · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Salam! Ana Chhiwa.</h2><p>Chno chahiti lyoum? Goul lia l-budget w ila 3ndek chi allergie. N9der nhder m3ak b darija.</p><div class="stack">${btn("Un plat végétarien 🌿", "suggest", "secondary", `data-text="Un plat végétarien"`)}${btn("Aidez-moi à choisir 🍽", "suggest", "secondary", `data-text="Aide-moi à choisir un plat"`)}${btn("Vos horaires ?", "suggest", "secondary", `data-text="À quelle heure ouvrez-vous et fermez-vous ?"`)}${btn("J’ai une allergie", "suggest", "secondary", `data-text="J’ai une allergie"`)}</div>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.recommendations?.length ? `<div class="chat-picks">${m.metadata.recommendations.map((p) => link(`/dish/${encodeURIComponent(p.id)}`, `<strong>${e(p.name)}</strong><span>${money(p.price)} · Voir le plat ↗</span>`, "chat-pick")).join("")}</div>` : ""}${m.metadata?.sources?.length ? `<div class="sources">${m.metadata.sources.map((s) => link(s.type === "MENU_ITEM" ? `/dish/${s.id}` : "/help", `Source : ${e(s.title)} ↗`)).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa kaychof l-menu…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Kteb b darija, français, العربية…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form><p>Chhiwa y9der yghlet. Ila 3ndek allergie, t2ekked m3a l-equipe.</p></div>`;
 }
 function redrawChat() {
   for (const node of document.querySelectorAll(".chat-surface"))
@@ -685,21 +696,15 @@ async function chatPage() {
   return `${title("Votre assistant", "Parlons de votre prochaine bouchée.", "Des réponses ancrées dans la carte, des sources à consulter.")}${history}<div class="chat-page chat-surface">${chatContent()}</div>`;
 }
 
-const staffSections = [
-  ["", "Vue d’ensemble"],
-  ["orders", "Commandes"],
-  ["menu", "La carte"],
-  ["categories", "Catégories"],
-  ["ingredients", "Ingrédients"],
-  ["faqs", "FAQ"],
-  ["knowledge", "Base de connaissances"],
-  ["users", "Utilisateurs"],
-  ["settings", "Réglages"],
-];
-function table(headers, rows) {
-  return `<div class="table-scroll"><table><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-}
 async function staff(path) {
+  const section = path[1] || "";
+  if (demo) {
+    const content =
+      section === "orders" && path[2]
+        ? await adminOrder(path[2])
+        : await adminDemoSection(section, state);
+    return adminLayout(content, section, state);
+  }
   if (!state.user) return authPage();
   if (!["ADMIN", "STAFF"].includes(state.user.role))
     return empty(
@@ -707,34 +712,10 @@ async function staff(path) {
       "Votre compte ne dispose pas de cet accès.",
       link("/", "Retour à l’accueil", "btn"),
     );
-  const section = path[1] || "";
   let content = "";
-  if (section === "") {
-    const d = await api("/staff/dashboard");
-    content = `${title("Bonjour l’équipe", "À vos tabliers.", "Le service en un regard · journée UTC")}<div class="metrics"><div class="box">Total encaissé<strong>${money(d.collectedTotal)}</strong></div><div class="box">Plats indisponibles<strong>${d.unavailableDishes}</strong></div><div class="box">Commandes du jour<strong>${d.statuses.reduce((n, s) => n + s._count, 0)}</strong></div></div><section class="section">${link("/staff/orders", "Voir toutes les commandes →", "btn")}</section>`;
-  }
-  if (section === "orders" && !path[2]) {
-    const result = await api("/staff/orders?limit=50");
-    content =
-      title("Le service", "Chaque commande compte.") +
-      table(
-        ["Commande", "Client", "État", "Total", ""],
-        result.items.map((o) => [
-          `#${e(o.orderNumber)}`,
-          e(o.customerName),
-          statusName(o.status),
-          money(o.total),
-          link(`/staff/orders/${o.id}`, "Ouvrir →", "text-link"),
-        ]),
-      ) +
-      note(`${result.total} commandes · les 50 plus récentes sont affichées.`);
-  }
-  if (section === "orders" && path[2]) {
-    const o = await api(`/staff/orders/${encodeURIComponent(path[2])}`);
-    content =
-      title(`Commande #${e(o.orderNumber)}`, statusName(o.status)) +
-      `<div class="box stack"><p>${e(o.customerName)} · ${e(o.customerPhone)}</p><p>${e(o.type)} · ${money(o.total)} · ${e(o.paymentStatus)}</p>${o.deliveryAddress ? `<p>${e(o.deliveryAddress.street)}, ${e(o.deliveryAddress.city)}</p>` : ""}${o.items.map((i) => `<p>${e(i.itemName)} × ${i.quantity} · ${money(i.lineTotal)}<br>${e(i.notes || "")}</p>`).join("")}<p>${e(o.notes || "Aucune note pour la cuisine.")}</p><div class="actions">${nextStatus(o.status) ? btn(`Marquer ${statusName(nextStatus(o.status))}`, "staff-status", "", `data-id="${e(o.id)}" data-current="${e(o.status)}" data-next="${nextStatus(o.status)}"`) : ""}${o.paymentStatus === "UNPAID" && ["CONFIRMED", "PREPARING", "READY"].includes(o.status) ? btn("Confirmer les espèces reçues", "cash", "secondary", `data-id="${e(o.id)}"`) : ""}${["PENDING", "CONFIRMED"].includes(o.status) && o.paymentStatus === "UNPAID" ? btn("Annuler la commande", "staff-status", "secondary", `data-id="${e(o.id)}" data-current="${e(o.status)}" data-next="CANCELLED"`) : ""}</div></div>`;
-  }
+  if (section === "") content = await adminDashboard(state);
+  if (section === "orders")
+    content = path[2] ? await adminOrder(path[2]) : await adminOrders(state);
   if (section === "menu") {
     if (path[2]) {
       const categories = await api("/staff/categories");
@@ -753,7 +734,7 @@ async function staff(path) {
             "Catégorie",
             categories.map((c) => [c.id, c.name]),
             item.categoryId,
-          )}${field("description", "Description", item.description || "")}${field("price", "Prix (MAD)", item.price ? Number(item.price).toFixed(2) : "0.00", "text", 'required pattern="[0-9]{1,6}\\.[0-9]{2}"')}${field("imageUrl", "Photo HTTPS (facultatif)", item.imageUrl || "", "url")}<label class="check"><input type="checkbox" name="isAvailable" ${item.isAvailable !== false ? "checked" : ""}>Disponible</label><label class="check"><input type="checkbox" name="vegetarian" ${item.dietaryTags?.includes("VEGETARIAN") ? "checked" : ""}>Végétarien — information vérifiée par l’équipe</label><label class="check"><input type="checkbox" name="vegan" ${item.dietaryTags?.includes("VEGAN") ? "checked" : ""}>Vegan — information vérifiée par l’équipe</label><h3>Ingrédients</h3>${ingredients
+          )}${field("description", "Description", item.description || "")}${field("price", "Prix (MAD)", item.price ? Number(item.price).toFixed(2) : "0.00", "text", 'required pattern="[0-9]{1,6}\\.[0-9]{2}"')}${item.imageUrl ? `<div class="admin-existing-photo"><img src="${e(safeImage(item.imageUrl))}" alt="Photo actuelle"><small>Photo actuelle conservée si vous ne la remplacez pas.</small></div>` : ""}${field("imageUrl", "Remplacer la photo (URL HTTPS)", item.imageUrl?.startsWith("https://") ? item.imageUrl : "", "url")}${field("preparationMinutes", "Préparation (minutes)", item.preparationMinutes ?? "", "number", 'min="0" max="480" step="1"')}<label class="check"><input type="checkbox" name="isAvailable" ${item.isAvailable !== false ? "checked" : ""}>Disponible</label><label class="check"><input type="checkbox" name="vegetarian" ${item.dietaryTags?.includes("VEGETARIAN") ? "checked" : ""}>Végétarien — information vérifiée par l’équipe</label><label class="check"><input type="checkbox" name="vegan" ${item.dietaryTags?.includes("VEGAN") ? "checked" : ""}>Vegan — information vérifiée par l’équipe</label><h3>Ingrédients</h3>${ingredients
             .map((i) => {
               const current = item.ingredients?.find(
                 (l) => l.ingredientId === i.id,
@@ -763,22 +744,9 @@ async function staff(path) {
             .join("")}`,
           "Enregistrer le plat",
         );
-    } else {
-      const result = await api("/staff/menu/items?limit=50");
-      content =
-        title("La carte", "Le goût, à jour.") +
-        link("/staff/menu/new", "+ Ajouter un plat", "btn") +
-        table(
-          ["Plat", "Prix", "Disponibilité", ""],
-          result.items.map((i) => [
-            e(i.name),
-            money(i.price),
-            i.isAvailable ? "Disponible" : "Masqué",
-            `${link(`/staff/menu/${i.id}`, "Modifier →", "text-link")} ${btn(i.isAvailable ? "Masquer" : "Afficher", "availability", "secondary small", `data-id="${e(i.id)}" data-value="${!i.isAvailable}"`)} `,
-          ]),
-        );
-    }
+    } else content = await adminMenu(state);
   }
+
   if (["categories", "ingredients", "faqs"].includes(section)) {
     const result = await api(
       `/staff/${section}${section === "faqs" ? "?limit=50" : ""}`,
@@ -837,14 +805,8 @@ async function staff(path) {
           .join("");
     }
   }
-  if (section === "settings")
-    content =
-      title("Le fonctionnement", "Les petits détails importants.") +
-      note(
-        "Les réglages sont gérés côté serveur. L’enregistrement persistant depuis l’interface n’est pas encore disponible.",
-      ) +
-      `<div class="box"><p>Devise : ${e(state.store?.currency || "MAD")}</p><p>Paiement : espèces</p><p>Livraison : ${state.store?.delivery?.enabled ? "activée" : "désactivée"}</p><p>Réglez les zones, frais et identifiants du fournisseur dans l’environnement serveur.</p></div>`;
-  return `<div class="admin"><aside class="sidebar" aria-label="Espace équipe">${staffSections.map(([p, n]) => link(`/staff${p ? "/" + p : ""}`, n, p === section ? "active" : "")).join("")}</aside><section>${content || notFound()}</section></div>`;
+  if (section === "settings") content = adminSettings(state);
+  return adminLayout(content || notFound(), section, state);
 }
 function editor(kind, item) {
   const hidden = `<input type="hidden" name="id" value="${e(item.id || "")}"><input type="hidden" name="kind" value="${kind}">`;
@@ -888,10 +850,14 @@ async function page() {
   if (p[0] === "terms") return terms();
   if (p[0] === "recovery") return recovery();
   if (p[0] === "chat") return chatPage();
-  if (p[0] === "staff") return staff(p);
+  if (["staff", "admin"].includes(p[0])) return staff(p);
   return notFound();
 }
 async function render() {
+  document.body.classList.toggle(
+    "is-admin",
+    /^\/(admin|staff)(\/|$)/.test(route()),
+  );
   disposeDishMotion();
   disposeHeroMotion();
   const id = ++renderId;
@@ -952,8 +918,16 @@ async function sendMessage(content) {
           });
     let result;
     if (demo) {
-      const previous = state.messages.filter(m => m.role === "ASSISTANT").at(-1)?.metadata?.preferences;
-      const reply = respond(content, fixture.items, fixture.faqs, previous, state.messages.at(-1)?.metadata?.locale || "fr");
+      const previous = state.messages
+        .filter((m) => m.role === "ASSISTANT")
+        .at(-1)?.metadata?.preferences;
+      const reply = respond(
+        content,
+        fixture.items,
+        fixture.faqs,
+        previous,
+        state.messages.at(-1)?.metadata?.locale || "fr",
+      );
       result = {
         message: {
           role: "ASSISTANT",
@@ -1021,6 +995,7 @@ document.addEventListener("click", async (event) => {
   if (!target || target.disabled) return;
   const action = target.dataset.action;
   try {
+    if (await adminClick(action, target, state, render, go)) return;
     if (action === "nav") {
       const nav = document.querySelector("#navigation");
       nav.classList.toggle("open");
@@ -1212,6 +1187,7 @@ document.addEventListener("submit", async (event) => {
   const err = node.querySelector(".form-error");
   if (err) err.textContent = "";
   try {
+    if (await adminSubmit(action, data, state, render)) return;
     if (action === "filters") {
       Object.assign(state, {
         search: get("search"),
@@ -1382,6 +1358,9 @@ document.addEventListener("submit", async (event) => {
           price: get("price"),
           currency: "MAD",
           ...(get("imageUrl") ? { imageUrl: get("imageUrl") } : {}),
+          ...(get("preparationMinutes")
+            ? { preparationMinutes: Number(get("preparationMinutes")) }
+            : {}),
           isAvailable: data.has("isAvailable"),
           dietaryTags: [
             ...(data.has("vegetarian") ? ["VEGETARIAN"] : []),

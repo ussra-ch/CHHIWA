@@ -101,3 +101,23 @@ layer is maintained in `../chhiwa-api/src/chatbot/assistant.ts`; synchronize its
 browser copy with `node scripts/sync-assistant.mjs` from this directory. Each repo
 then builds independently. See the API documentation for memory and provider data
 handling, current bounds, and remaining PDF/embedding work.
+
+
+## Le Comptoir: admin workspace
+
+- Connected: `/#/admin` with an authorized account (old `/#/staff` links remain valid).
+- Fictional read-only preview: `/?demo=1#/admin`.
+- Choose 1/7/30/90 days, export daily metrics as CSV, or select a chart bar to view
+  that Casablanca day's orders. Reporting uses actual API aggregates in connected mode.
+- Filter orders by status, service, payment, customer or number; paginate and
+  export the displayed page. Open an order for notes, totals, kitchen printing,
+  state changes and confirmed cash receipt.
+- Manage menu photos, prep times, availability and existing ingredient/dietary
+  records. Existing bundled photos are retained if no replacement URL is supplied.
+- Manage categories, FAQs, knowledge sources and (ADMIN only) account access.
+
+The payment metric is the current paid value of orders created during a period;
+it is not profit or a receipt-date ledger. Restaurant service configuration is
+read-only and reflects server settings. Stocks, reservations, costs and reviews
+are not tracked. The preview's sample data is labeled and never substitutes for a
+failed real API connection. CSV exports neutralize spreadsheet formulas.

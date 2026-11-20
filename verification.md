@@ -236,3 +236,38 @@ tests, six desktop/mobile chatbot checks (including both screenshot regressions)
 and four connected system checks: 53 targeted checks. Both builds, API lint,
 portable-source parity and Git whitespace checks passed. Test-owned servers were
 stopped and fixtures cleaned up. Source changes remain local and uncommitted.
+
+## Le Comptoir admin workspace — 2026-11-20
+
+First committed and pushed the previous work as requested: frontend checkpoint
+`5397272` on main, API chatbot checkpoint `ee178c7` on backend. The credential-looking
+local edit to prompts.md was deliberately excluded from both publications.
+
+Implemented the responsive Chhiwa admin workspace at /#/admin, retaining /#/staff
+aliases and existing role guards. Overview includes 1/7/30/90-day Casablanca
+reporting, previous-period comparisons, paid-order value, order counts, average
+paid basket, outstanding payments, daily chart-to-order filtering, best-selling
+dish snapshots, service mix, content alerts, customer counts and aggregate chatbot
+activity. Daily aggregates use a repeatable-read PostgreSQL transaction and exact
+Decimal money; zero days are filled. Costs, profit, actual payment timestamps,
+stock, visits and reviews are not fabricated. Cash-receipt-date reporting is not
+claimed. Source semantics and current partial-day limitations are visible.
+
+Added server-side order search/payment/type/date/state filters and pagination,
+CSV exports for report data and displayed order pages, detailed kitchen/customer
+views, print styles, existing safe status and cash controls, photo-based menu
+management, preparation time editing, preserved bundled image paths and existing
+recipe quantities, categories/ingredients/FAQ tools, source synchronization,
+ADMIN-only access management and actual read-only restaurant configuration.
+The fictional preview /?demo=1#/admin requires no real account and sends no writes;
+connected admin views require an authorized session. CSV cells are escaped and
+spreadsheet formulas neutralized. No provider credentials enter the client.
+
+Verification: 26 API unit tests, 14 real-PostgreSQL integration tests, seven frontend
+unit tests, 38 desktop/mobile browser checks and four connected system tests passed
+(**89 unique checks**). The complete run initially found one retired-heading
+assertion; corrected it and reran all four system checks plus all four admin
+browser checks. Subsequently expanded chart-day/pagination assertions and reran
+both admin checks on desktop/mobile. Both production builds, API lint, whitespace
+checks and visual desktop/mobile QA passed. Test-owned servers stopped and
+fixtures cleaned up; existing PostgreSQL retained. No schema migration required.

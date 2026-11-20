@@ -484,3 +484,93 @@ test("standalone explainer answers all requested topics", async ({ page }) => {
   await page.getByRole("button", { name: "2 · Retrouver" }).click();
   await expect(page.locator("#flow-description")).toContainText("pgvector");
 });
+
+test("admin preview shows responsive statistics, real filters and safe exports", async ({
+  page,
+}) => {
+  const writes = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/") && r.method() !== "GET") writes.push(r.url());
+  });
+  await page.goto("/?demo=1#/admin");
+  await expect(
+    page.getByRole("heading", { name: /Bonjour, la maison/ }),
+  ).toBeVisible();
+  await expect(page.locator(".admin-kpi")).toHaveCount(4);
+  await expect(page.locator(".admin-bar")).toHaveCount(7);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "30 jours", exact: true }).click();
+  await expect(page.locator(".admin-bar")).toHaveCount(30);
+  const reportDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Exporter les chiffres/ }).click();
+  expect((await reportDownload).suggestedFilename()).toBe(
+    "chhiwa-statistiques.csv",
+  );
+  await page.locator(".admin-bar.latest").click();
+  await expect(page.getByText(/Journée filtrée/)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Réinitialiser", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Suivant →", exact: true }).click();
+  await expect(page.locator(".admin-pagination")).toContainText(
+    "26–42 sur 42 commandes",
+  );
+
+  await page
+    .getByRole("navigation", { name: "Sections administration" })
+    .getByRole("link", { name: /Commandes/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Chaque commande compte." }),
+  ).toBeVisible();
+  await page.getByLabel("Client, téléphone ou numéro").fill("Salma");
+  await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+  await expect(page.locator(".admin-table tbody tr").first()).toContainText(
+    "Salma",
+  );
+  const orderDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Exporter cette page/ }).click();
+  expect((await orderDownload).suggestedFilename()).toBe(
+    "chhiwa-commandes-page.csv",
+  );
+  await page
+    .locator(".admin-table tbody tr")
+    .first()
+    .getByRole("link", { name: "Voir ↗" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Le bon de cuisine" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Marquer/ })).toBeDisabled();
+  expect(writes).toEqual([]);
+});
+
+test("admin preview exposes menu and restaurant sections without layout overflow", async ({
+  page,
+}) => {
+  await page.goto("/?demo=1#/admin/menu");
+  await expect(page.locator(".admin-menu-card")).toHaveCount(20);
+  await page.getByLabel("Chercher dans la carte").fill("Tajine");
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page.locator(".admin-menu-card")).toHaveCount(4);
+  for (const section of [
+    "categories",
+    "ingredients",
+    "faqs",
+    "knowledge",
+    "users",
+    "settings",
+  ]) {
+    await page.goto("/?demo=1#/admin/" + section);
+    await expect(page.locator(".admin-content h1")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

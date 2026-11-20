@@ -28,3 +28,16 @@ git clone --branch backend --single-branch https://github.com/ussra-ch/CHHIWA.gi
 Follow `chhiwa-api/README.md` for database setup and `chhiwa-web/README.md` to start
 the frontend. The nested API checkout is intentionally ignored by the root repo;
 commit and push API changes from inside `chhiwa-api/`.
+
+
+## Restaurant administration
+
+Open `/#/admin` after signing in with an ADMIN or STAFF account. The redesigned
+**Le Comptoir** workspace includes reporting, orders, kitchen details, menu,
+ingredients/allergens, FAQs, knowledge sources and restaurant configuration.
+Only ADMIN accounts can manage team access. Legacy `/#/staff` links still work.
+For a read-only fictional preview, open `/?demo=1#/admin`; it sends no mutations.
+
+To grant your own registered account administrator access, use the existing local
+script from `chhiwa-api/`: `npm run admin:promote -- your-account@example.com`, then
+sign in again. No default administrator password or public role-switch exists.

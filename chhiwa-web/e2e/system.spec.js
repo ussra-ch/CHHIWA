@@ -20,6 +20,8 @@ test.beforeAll(async () => {
       name: `System Tajine ${marker}`,
       slug: `system-tajine-${marker}`,
       price: "65.00",
+      imageUrl: "/assets/tajine.png",
+      preparationMinutes: 18,
       dietaryTags: ["VEGAN"],
       ingredients: {
         create: {
@@ -133,6 +135,16 @@ test("browser registration → meal and drink → server-priced order → privat
   await expect(
     page.getByRole("heading", { name: "Bessaha, System." }),
   ).toBeVisible();
+  await page.goto("/#/admin");
+  await expect(
+    page.getByRole("heading", { name: /Bonjour, la maison/ }),
+  ).toBeVisible();
+  await expect(page.locator(".admin-kpi")).toHaveCount(4);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Sections administration" })
+      .getByRole("link", { name: /Équipe & accès/ }),
+  ).toHaveCount(0);
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto(`/#/staff/orders/${orderId}`);
   for (const state of ["Confirmée", "En préparation", "Prête"]) {
@@ -232,13 +244,15 @@ test("staff edit preserves dietary tags and ingredient quantities", async ({
     .getByRole("button", { name: "Enregistrer le plat", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Le goût, à jour." }),
+    page.getByRole("heading", { name: "Une carte qui donne envie." }),
   ).toBeVisible();
   const saved = await db.menuItem.findUniqueOrThrow({
     where: { id: item.id },
     include: { ingredients: true },
   });
   expect(saved.dietaryTags).toEqual(["VEGAN"]);
+  expect(saved.imageUrl).toBe("/assets/tajine.png");
+  expect(saved.preparationMinutes).toBe(18);
   expect(saved.ingredients[0].quantity.toFixed(3)).toBe("125.000");
   expect(saved.ingredients[0].unit).toBe("g");
 });
