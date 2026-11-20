@@ -159,29 +159,57 @@ public "mark paid" endpoint, no card success simulation, and no refund shortcut.
 New conversations start at `version: 0`. Retain a fresh UUID `requestKey` per
 logical message and send the current `expectedVersion`. A completed turn stores
 both messages atomically and increments the version. Retries return the existing
-answer. Conflicting turns return 409; provider failures return 503 with no partial
-message persisted. Responses contain `message.metadata.sources`, `mode` and
-`handoff`. Source links are application routes, not permission bypasses.
+answer. Conflicting turns return 409. Responses contain `message.metadata.sources`,
+`recommendations`, `mode` and `handoff`. Source links are application routes, not
+permission bypasses. Recommendation entries contain an item ID, name, current
+price/currency and a reason; the client links to the normal dish page.
 
-The first retrieval implementation searches live available menu content and
-published locale-specific FAQs, with at most five sources. It does not answer
-from stale knowledge chunks. Source synchronization populates chunks for the
-existing pgvector service; automatic embeddings, PDF ingestion, semantic ranking,
-streaming and staff conversation review are future work.
+The assistant reads up to 500 available items in active categories and 200
+published FAQs on every turn. It uses declared ingredients, explicit dietary
+tags, prices and category information to suggest up to three choices and one
+optional dessert. Extras respect the same restrictions, and their combined price
+with the first suggested main stays within a stated MAD budget. Unavailable
+items are excluded immediately. Opening, contact, delivery and payment intents
+match published FAQ facts, including English/Arabic question aliases and a
+French FAQ fallback. Facts remain fictional until staff replaces the demo data.
 
-Without provider configuration, Chhiwa returns matching source excerpts or an
-honest fallback. For optional generated wording, configure `OPENAI_API_KEY` and
-an explicit `OPENAI_CHAT_MODEL` supporting structured JSON responses. Only the
-current question and retrieved public restaurant sources are sent to the provider;
-conversation history and private order records are not sent. The integration uses
-the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
-with `store:false`, a timeout, bounded output and source-ID validation. Provider
-contract tests are mocked; no live paid request has been performed.
+Conversation metadata stores dietary preferences, ingredient exclusions, budget,
+allergies and the last suggested choices in the same versioned transaction as the
+message pair. A new conversation starts with no memory; deleting a conversation
+also deletes its messages and memory. No account-wide allergy profile is inferred.
+Known allergen families are matched conservatively against listed ingredients;
+unknown allergens and missing ingredient lists require human verification.
+Conflicting dishes are identified and excluded from recommendations, including
+follow-up dessert/drink requests. No absence-of-traces guarantee is made, and
+optional ingredient removal is never treated as making a dish allergy-safe.
 
-Allergy questions return a staff handoff. The assistant has no ordering, payment
-or basket mutation tools. Its recommendations link to menu records; a future
-frontend must ask for confirmation and submit normal checkout requests. Do not
-render message text or source content as untrusted HTML.
+Darija (Latin/Arabizi and Arabic script) is the default conversational language.
+The local fallback handles common food/hours phrases, sweet-and-savory preferences,
+and cinnamon aliases including canelle/cannelle/9erfa. Rare allergens are remembered
+by name and referred to staff, rather than repeatedly asking for the same name.
+Unspecified spice blends are excluded from cinnamon-allergy suggestions.
+
+The fallback works without provider configuration. For broader contextual AI conversation,
+configure `OPENAI_API_KEY` and an explicit `OPENAI_CHAT_MODEL` supporting structured
+JSON responses. Up to eight recent messages (2,000 characters each), the current
+question and relevant public sources may be sent to the provider. Private orders
+are not sent. The integration uses the
+[OpenAI Responses API](https://developers.openai.com/api/docs/guides/conversation-state)
+with `store:false`, a 15-second timeout, bounded output and source-ID validation.
+Provider errors and invalid responses fall back to the grounded local answer.
+Allergy and action handoffs remain deterministic and are never rewritten by the
+provider. Other turns can use contextual generated Darija answers with the current
+menu/FAQ sources, the grounded draft, preferences and allowed recommendation IDs.
+An unknown request receives eligible menu context and published FAQs. The local
+fallback is deliberately bounded and is not equivalent to a configured language
+model; no mode can truthfully guarantee answers to every possible question.
+Provider tests are mocked; no paid request is performed by the verification suite.
+
+The assistant has no ordering, payment or basket mutation tools. The frontend
+opens recipe details and uses normal basket/checkout confirmation. All message
+text and source labels are HTML-escaped. Automatic embeddings, PDF ingestion,
+semantic ranking, streaming and staff conversation review remain future work;
+source synchronization prepares chunks without inventing embeddings.
 
 ## Verification and remaining services
 

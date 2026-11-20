@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { configureHttp } from '../src/common/http.js';
 import { AiService } from '../src/chatbot/ai.service.js';
+import { ChatbotService } from '../src/chatbot/chatbot.service.js';
 import { opaqueToken } from '../src/common/crypto.js';
 
 describe('CHHIWA API (real PostgreSQL)', () => {
@@ -311,6 +312,98 @@ describe('CHHIWA API (real PostgreSQL)', () => {
       .set('X-Guest-Token', guestToken)
       .send({ ...input, requestKey: randomUUID() })
       .expect(409);
+  });
+
+  it('persists dietary memory atomically, isolates conversations and clears it on deletion', async () => {
+    const create = () =>
+      request(app.getHttpServer())
+        .post(url('/chatbot/conversations'))
+        .set(auth())
+        .send({ locale: 'fr' });
+    const first = await create().expect(201);
+    const send = (
+      id: string,
+      content: string,
+      expectedVersion: number,
+      requestKey = randomUUID(),
+    ) =>
+      request(app.getHttpServer())
+        .post(url(`/chatbot/conversations/${id}/messages`))
+        .set(auth())
+        .send({ content, expectedVersion, requestKey });
+    const key = randomUUID();
+    await send(
+      first.body.id,
+      'Je suis allergique aux amandes et au lait, budget 60 MAD',
+      0,
+      key,
+    ).expect(200);
+    const replay = await send(
+      first.body.id,
+      'Je suis allergique aux amandes et au lait, budget 60 MAD',
+      0,
+      key,
+    ).expect(200);
+    expect(replay.body.version).toBe(1);
+    const next = await send(first.body.id, 'Et un dessert ?', 1).expect(200);
+    expect(next.body.message.metadata.handoff).toBe(true);
+    expect(next.body.message.content).toContain('traces');
+    const stored = await db.chatbotConversation.findUniqueOrThrow({
+      where: { id: first.body.id },
+    });
+    expect(stored.metadata).toMatchObject({
+      preferences: { allergies: ['lait', 'amandes'], budget: 60 },
+    });
+    const second = await create().expect(201);
+    const clean = await send(second.body.id, 'Bonjour', 0).expect(200);
+    expect(clean.body.message.metadata.handoff).toBe(false);
+    await request(app.getHttpServer())
+      .get(url(`/chatbot/conversations/${first.body.id}`))
+      .set({ Authorization: `Bearer ${outsiderToken}` })
+      .expect(404);
+    await request(app.getHttpServer())
+      .delete(url(`/chatbot/conversations/${first.body.id}`))
+      .set(auth())
+      .expect(200);
+    expect(
+      await db.chatbotMessage.count({
+        where: { conversationId: first.body.id },
+      }),
+    ).toBe(0);
+  });
+
+  it('understands the reported Darija and cinnamon turns in a real conversation', async () => {
+    const convo = await request(app.getHttpServer())
+      .post(url('/chatbot/conversations'))
+      .set(auth())
+      .send({ locale: 'fr' })
+      .expect(201);
+    // Service-level turns retain real PostgreSQL transactions without spending the
+    // suite's shared per-IP HTTP quota (controller behavior is exercised above).
+    const send = (content: string, expectedVersion: number) =>
+      app
+        .get(ChatbotService)
+        .message(
+          convo.body.id,
+          { content, expectedVersion, requestKey: randomUUID() },
+          { id: userId, role: 'CUSTOMER', sessionId: randomUUID() },
+        );
+    const craving = await send(
+      'brit nakol chi haja malha w hlwa en meme temps',
+      0,
+    );
+    expect(craving.message.content).not.toContain('Je n’ai pas');
+    const allergy = await send('je suis allergique en vers la canelle', 1);
+    expect(allergy.message.content).toContain('cannelle');
+    const clarify = await send('la canelle', 2);
+    expect(clarify.message.content).not.toContain('Chno smit');
+    const stored = await db.chatbotConversation.findUniqueOrThrow({
+      where: { id: convo.body.id },
+    });
+    expect(stored.locale).toBe('dar');
+    expect(stored.metadata).toMatchObject({
+      preferences: { allergies: ['cannelle'], pendingAllergy: false },
+    });
   });
 
   it('hands allergen questions to staff', async () => {

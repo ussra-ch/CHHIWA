@@ -44,10 +44,23 @@ describe('AI provider boundary', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     expect(
-      (await new AiService().answer('Prix ?', 'fr', sources))?.answer,
+      (
+        await new AiService().answer(
+          'Prix ?',
+          'fr',
+          sources,
+          Array.from({ length: 10 }, () => ({
+            role: 'USER',
+            content: 'a'.repeat(3000),
+          })),
+        )
+      )?.answer,
     ).toBe('65 MAD');
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.store).toBe(false);
+    const context = JSON.parse(body.input).recentConversation;
+    expect(context).toHaveLength(8);
+    expect(context[0].content).toHaveLength(2000);
     expect(body.tools).toBeUndefined();
     fetchMock.mockResolvedValue({
       ok: true,
@@ -55,12 +68,47 @@ describe('AI provider boundary', () => {
     });
     expect(await new AiService().answer('Prix ?', 'fr', sources)).toBeNull();
   });
-  it('turns provider failures into a retryable error without leaking upstream data', async () => {
+  it('supports Arabizi conversation with bounded guidance and no invented citations', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'test-key');
+    vi.stubEnv('OPENAI_CHAT_MODEL', 'test-model');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          status: 'completed',
+          output: [
+            {
+              type: 'message',
+              content: [
+                {
+                  type: 'output_text',
+                  text: JSON.stringify({
+                    answer: 'Salam! N3awnek tkhtar?',
+                    sourceIds: [],
+                  }),
+                },
+              ],
+            },
+          ],
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+    const reply = await new AiService().answer('salam labas', 'dar', [], [], {
+      groundedDraft: 'Salam!',
+      preferences: {},
+      allowedRecommendations: [],
+    });
+    expect(reply?.answer).toContain('Salam');
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.instructions).toContain('Moroccan Darija in Latin script');
+    expect(body.instructions).toContain('sweet-and-savory');
+    expect(JSON.parse(body.input).guidance.groundedDraft).toBe('Salam!');
+  });
+  it('falls back without leaking provider errors', async () => {
     vi.stubEnv('OPENAI_API_KEY', 'test-key');
     vi.stubEnv('OPENAI_CHAT_MODEL', 'test-model');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
-    await expect(
-      new AiService().answer('Prix ?', 'fr', sources),
-    ).rejects.toThrow('temporarily unavailable');
+    expect(await new AiService().answer('Prix ?', 'fr', sources)).toBeNull();
   });
 });

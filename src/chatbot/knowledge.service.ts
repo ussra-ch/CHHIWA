@@ -38,6 +38,31 @@ export function keywords(text: string) {
 export class KnowledgeService {
   constructor(private readonly db: DatabaseService) {}
 
+  async assistantContext(locale: string) {
+    const [menu, faqs] = await Promise.all([
+      this.db.menuItem.findMany({
+        where: { isAvailable: true, category: { isActive: true } },
+        include: itemInclude,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        take: 500,
+      }),
+      this.db.faq.findMany({
+        where: {
+          isPublished: true,
+          locale: { in: [...new Set([locale, 'fr'])] },
+        },
+        orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+        take: 200,
+      }),
+    ]);
+    return {
+      menu: menu.map((item) => ({ ...item, price: item.price.toFixed(2) })),
+      faqs: faqs.sort(
+        (a, b) => Number(b.locale === locale) - Number(a.locale === locale),
+      ),
+    };
+  }
+
   async retrieve(question: string, locale: string): Promise<Source[]> {
     const terms = keywords(question);
     if (!terms.length) return [];

@@ -10,6 +10,7 @@ import type { Actor } from '../auth/access.js';
 import { digest, validToken } from '../common/crypto.js';
 import type { PaginationDto } from '../common/dto.js';
 import { AiService } from './ai.service.js';
+import { respond, type Memory } from './assistant.js';
 import { KnowledgeService } from './knowledge.service.js';
 import type { ConversationDto, MessageDto } from './chatbot.dto.js';
 
@@ -21,11 +22,6 @@ const safeConversation = {
   createdAt: true,
   updatedAt: true,
 } as const;
-const fallback = {
-  fr: 'Je n’ai pas d’information confirmée sur ce point. Consultez la carte ou contactez notre équipe.',
-  en: 'I do not have confirmed information on this. Please check the menu or contact our team.',
-  ar: 'ليست لدي معلومات مؤكدة حول هذا السؤال. يرجى مراجعة القائمة أو التواصل مع الفريق.',
-};
 
 @Injectable()
 export class ChatbotService {
@@ -131,46 +127,77 @@ export class ChatbotService {
       throw new ConflictException(
         'Conversation changed; reload it before sending',
       );
-    const locale =
-      conversation.locale in fallback
-        ? (conversation.locale as keyof typeof fallback)
-        : 'fr';
-    const sensitive = /allerg|gluten|traces|حساس|غلوتين/i.test(input.content);
-    const actions =
-      /\b(add|ajout|payer|pay|commander|annul|cancel|order status|suivi)\b/i.test(
-        input.content,
-      );
-    const sources =
-      sensitive || actions
-        ? []
-        : await this.knowledge.retrieve(input.content, locale);
-    const generated = sources.length
-      ? await this.ai.answer(input.content, locale, sources)
-      : null;
-    const content = sensitive
-      ? {
-          fr: 'Je ne peux pas garantir l’absence d’allergènes ou de traces. Vérifiez la fiche du plat et confirmez avec notre équipe avant de commander.',
-          en: 'I cannot guarantee the absence of allergens or traces. Please confirm with our team before ordering.',
-          ar: 'لا يمكنني ضمان غياب مسببات الحساسية أو آثارها. يرجى التأكد مع الفريق قبل الطلب.',
-        }[locale]
-      : actions
-        ? {
-            fr: 'Je ne peux pas modifier votre panier ou votre commande ici. Utilisez la carte, le panier ou votre lien de suivi pour confirmer une action.',
-            en: 'I cannot modify your basket or order here. Please use the menu, basket or private tracking page to confirm an action.',
-            ar: 'لا يمكنني تعديل السلة أو الطلب هنا. يرجى استعمال القائمة أو السلة أو رابط تتبع الطلب لتأكيد أي إجراء.',
-          }[locale]
-        : (generated?.answer ??
-          (sources.length
-            ? sources.map((source) => source.content).join('\n\n')
-            : fallback[locale]));
-    const selected = generated
-      ? sources.filter((source) => generated.sourceIds.includes(source.id))
-      : sources;
+    const locale = ['fr', 'en', 'ar', 'dar', 'ary'].includes(
+      conversation.locale,
+    )
+      ? conversation.locale
+      : 'fr';
+    const context = await this.knowledge.assistantContext(locale);
+    const stored = conversation.metadata as Record<string, unknown>;
+    const plan = respond(
+      input.content,
+      context.menu,
+      context.faqs,
+      stored.preferences as Partial<Memory> | undefined,
+      locale,
+    );
+    // Keep safety/action decisions local; use the model for contextual, natural conversation.
+    const protectedReply = plan.handoff && plan.kind !== 'UNKNOWN';
+    const history = !protectedReply
+      ? await this.db.chatbotMessage.findMany({
+          where: { conversationId: id },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 8,
+          select: { role: true, content: true },
+        })
+      : [];
+    const aiSources =
+      plan.kind === 'UNKNOWN' &&
+      !plan.memory.allergies.length &&
+      !plan.memory.pendingAllergy
+        ? [
+            ...respond(
+              'un plat',
+              context.menu,
+              context.faqs,
+              plan.memory,
+              plan.locale,
+            ).sources,
+            ...context.faqs.slice(0, 20).map((f) => ({
+              id: f.id,
+              type: 'FAQ',
+              title: f.question,
+              content: f.answer,
+              href: `/faqs#${f.id}`,
+            })),
+          ]
+        : plan.sources;
+    const generated =
+      !protectedReply &&
+      !plan.memory.allergies.length &&
+      !plan.memory.pendingAllergy
+        ? await this.ai.answer(
+            input.content,
+            plan.locale,
+            aiSources,
+            history.reverse(),
+            {
+              groundedDraft: plan.answer,
+              preferences: plan.memory,
+              allowedRecommendations: plan.recommendations.map((r) => r.id),
+            },
+          )
+        : null;
+    const content = generated?.answer ?? plan.answer;
     const metadata = {
       responseTo: input.requestKey,
-      mode: generated ? 'AI' : 'RETRIEVAL',
-      handoff: sensitive || actions || !sources.length,
-      sources: selected.map(({ id: sourceId, title, type, href }) => ({
+      mode: generated ? 'AI' : plan.kind,
+      handoff: plan.handoff,
+      recommendations: plan.recommendations,
+      sources: (generated
+        ? aiSources.filter((s) => generated.sourceIds.includes(s.id))
+        : plan.sources
+      ).map(({ id: sourceId, title, type, href }) => ({
         id: sourceId,
         title,
         type,
@@ -187,6 +214,10 @@ export class ChatbotService {
           },
           data: {
             version: { increment: 1 },
+            locale: plan.locale,
+            metadata: JSON.parse(
+              JSON.stringify({ ...stored, preferences: plan.memory }),
+            ),
             title: conversation.title ?? input.content.slice(0, 200),
           },
         });
