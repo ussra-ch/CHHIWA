@@ -86,3 +86,18 @@ This task implements the existing local repository and API integration. It does
 not publish the demo or expose the local database. Deploy `dist/` behind HTTPS
 with `/api/v1` forwarded to NestJS and validate real restaurant/legal content
 before launch. Routes use URL hashes, so static hosting does not need SPA rewrites.
+
+## Chatbot
+
+Open “Un coup de faim ?” or the `/chat` route. Try “Vos horaires ?”, “Un plat
+végétarien, budget 60 MAD”, “Je suis allergique aux amandes et au lait”, then “Et
+un dessert ?”. Restrictions remain active in that conversation; “Nouveau” starts
+fresh. Dishes link to their normal detail pages. Confirm allergies and preparation
+with the team; the assistant cannot guarantee absence of traces.
+
+The connected API and explicit demo both support grounded guidance without an AI
+key. Darija/Arabizi is the default; try “brit nakol chi haja malha w hlwa en meme temps” or “je suis allergique en vers la canelle”. Broader AI conversation is configured only on the server with `OPENAI_API_KEY` and `OPENAI_CHAT_MODEL`; restart the API after changing `.env` and use connected mode (without `?demo=1`). The demo always uses the local fallback. The portable decision
+layer is maintained in `../chhiwa-api/src/chatbot/assistant.ts`; synchronize its
+browser copy with `node scripts/sync-assistant.mjs` from this directory. Each repo
+then builds independently. See the API documentation for memory and provider data
+handling, current bounds, and remaining PDF/embedding work.

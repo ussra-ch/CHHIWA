@@ -12,7 +12,13 @@
   --rose: #fff0ed;
 }
 .hero .hero-orbit {
-  min-height: 610px;
+  container-type: inline-size;
+  --scene-size: min(100cqw, 540px);
+  --scene-top: 0px;
+  --orbit-size: calc(var(--scene-size) - 56px);
+  --orbit-top: calc(var(--scene-top) + 28px);
+  --selected-dish-size: calc(var(--orbit-size) * .7);
+  min-height: 680px;
   overflow: visible;
   isolation: isolate;
 }
@@ -20,35 +26,25 @@
   position: relative;
   isolation: isolate;
 }
-.hero:has(.hero-orbit)::before {
-  content: "";
-  position: absolute;
-  top: -42px;
-  right: calc((100% - 100vw) / 2);
-  width: 50vw;
-  height: calc(100% + 42px);
-  background: #f8ebe3;
-  border-radius: 0 0 0 100% / 0 0 0 75%;
-  z-index: -1;
-  pointer-events: none;
-}
+.hero:has(.hero-orbit)::before { display: none; }
 .hero-orbit-sky {
-  display: none;
+  display: block;
   position: absolute;
-  width: 150%;
-  height: 630px;
-  border-radius: 0 0 50% 50%;
-  top: -140px;
-  left: -25%;
+  width: var(--scene-size);
+  height: var(--scene-size);
+  border-radius: 50%;
+  top: var(--scene-top);
+  left: 50%;
+  transform: translateX(-50%);
   background: #f8ebe3;
   z-index: -1;
 }
 .hero-orbit-wheel {
   position: absolute;
-  width: 420px;
-  height: 420px;
+  width: var(--orbit-size);
+  height: var(--orbit-size);
   left: 50%;
-  top: 35px;
+  top: var(--orbit-top);
   border: 1px dashed #d8bdb0;
   border-radius: 50%;
   transform: translateX(-50%);
@@ -82,14 +78,14 @@
   border-radius: 50%;
 }
 .hero-orbit-many .hero-orbit-node {
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   border-width: 2px;
 }
 @media (max-width: 650px) {
   .hero-orbit-many .hero-orbit-node {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
   }
 }
 .hero-orbit-node[aria-pressed="true"] {
@@ -103,9 +99,9 @@
 }
 .hero-orbit .hero-food {
   position: absolute;
-  width: 295px;
-  height: 295px;
-  top: 215px;
+  width: var(--selected-dish-size);
+  height: var(--selected-dish-size);
+  top: calc(var(--orbit-top) + (var(--orbit-size) - var(--selected-dish-size)) / 2);
   left: 50%;
   object-fit: cover;
   border-radius: 50%;
@@ -116,7 +112,7 @@
 }
 .hero-orbit .hero-caption {
   position: absolute;
-  top: 520px;
+  top: calc(var(--scene-top) + var(--scene-size) + 42px);
   bottom: auto;
   left: 0;
   width: 100%;
@@ -250,7 +246,7 @@
 }
 .hero-orbit-controls {
   position: absolute;
-  top: 425px;
+  top: calc(var(--scene-top) + var(--scene-size) - 20px);
   left: 0;
   width: 100%;
   display: flex;
@@ -263,19 +259,12 @@
   box-shadow: 0 4px 15px #57301f15;
 }
 @media (max-width: 1000px) and (min-width: 651px) {
-  .hero-orbit-wheel {
-    width: 310px;
-    height: 310px;
-    top: 80px;
+  .hero .hero-orbit {
+    min-height: 580px;
   }
   .hero-orbit-node {
     width: 58px;
     height: 58px;
-  }
-  .hero-orbit .hero-food {
-    width: 250px;
-    height: 250px;
-    top: 220px;
   }
 }
 @media (max-width: 650px) {
@@ -283,33 +272,13 @@
     display: none;
   }
   .hero .hero-orbit {
-    min-height: 550px;
+    --scene-size: min(calc(100cqw + 44px), 430px);
+    min-height: calc(min(100vw, 430px) + 160px);
     margin-bottom: 0;
-  }
-  .hero-orbit-wheel {
-    width: 290px;
-    height: 290px;
-    top: 45px;
   }
   .hero-orbit-node {
     width: 57px;
     height: 57px;
-  }
-  .hero-orbit-sky {
-    display: block;
-    width: calc(100% + 44px);
-    height: 445px;
-    top: -20px;
-    left: -22px;
-    border-radius: 45% 45% 50% 50%;
-  }
-  .hero-orbit .hero-food {
-    width: 230px;
-    height: 230px;
-    top: 185px;
-  }
-  .hero-orbit .hero-caption {
-    top: 448px;
   }
   .hero-orbit .hero-caption h3 {
     font-size: 22px;
@@ -323,7 +292,6 @@
     padding: 10px 14px;
   }
   .hero-orbit-controls {
-    top: 350px;
     padding: 0 4px;
   }
 }
@@ -1688,4 +1656,29 @@ td .btn {
   .hero .btn {
     padding: 15px 20px;
   }
+}
+
+.chat-picks {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.chat-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-decoration: none;
+  background: white;
+}
+.chat-pick:hover,
+.chat-pick:focus-visible {
+  border-color: var(--red);
+  background: var(--rose);
+}
+.chat-pick span {
+  color: var(--red);
+  font-size: 12px;
 }

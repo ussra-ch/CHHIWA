@@ -1,4 +1,5 @@
 import "./style.css";
+import { respond } from "./assistant.ts";
 import { api, demo } from "./api.js";
 import {
   escape as e,
@@ -653,7 +654,7 @@ const story = () =>
 const contact = () =>
   `${title("L’équipe Chhiwa", "On vous écoute.", "Pour une commande, une allergie ou une question particulière.")}<div class="split"><div>${note("Le formulaire de contact sera relié à une messagerie lors de la mise en service. Aucun message ne sera prétendu envoyé.")}${demo ? '<div class="box"><h3>Coordonnées fictives</h3><p>12 rue du Soleil, Casablanca<br>12h–22h, tous les jours<br>bonjour@chhiwa.example</p><p class="muted">Adresse de démonstration, ne pas utiliser pour une vraie réservation.</p></div>' : note("Les coordonnées réelles du restaurant restent à configurer.")}</div><aside>${callout()}</aside></div>`;
 const privacy = () =>
-  `${title("En toute transparence", "Vos informations, vos choix.", "Présentation technique du projet. Texte légal final à valider avant publication.")}<div class="legal stack"><h3>Comptes et commandes</h3><p>Le serveur conserve des coordonnées, des commandes et des empreintes de session. Les mots de passe sont hachés ; ils ne sont jamais affichés.</p><h3>Dans votre navigateur</h3><p>Le panier est conservé en local. Le jeton de connexion, le jeton invité et les références de commande restent dans la session de cet onglet. Ne partagez pas ces jetons.</p><h3>Le chatbot</h3><p>Les messages sont conservés dans la conversation. Si le fournisseur IA est configuré, la question courante et des sources publiques du restaurant peuvent lui être envoyées. L’assistant ne modifie pas votre panier et ne garantit pas l’absence d’allergènes.</p><h3>Vos actions</h3><p>Vous pouvez vous déconnecter et supprimer vos conversations. Les procédures de conservation, d’export et de suppression de compte restent à définir avec le restaurant.</p></div>`;
+  `${title("En toute transparence", "Vos informations, vos choix.", "Présentation technique du projet. Texte légal final à valider avant publication.")}<div class="legal stack"><h3>Comptes et commandes</h3><p>Le serveur conserve des coordonnées, des commandes et des empreintes de session. Les mots de passe sont hachés ; ils ne sont jamais affichés.</p><h3>Dans votre navigateur</h3><p>Le panier est conservé en local. Le jeton de connexion, le jeton invité et les références de commande restent dans la session de cet onglet. Ne partagez pas ces jetons.</p><h3>Le chatbot</h3><p>Les messages sont conservés dans la conversation. Si le fournisseur IA est configuré, la question, jusqu’à huit messages récents et des sources publiques du restaurant peuvent lui être envoyés. Les préférences et allergies mentionnées sont conservées dans cette conversation ; une nouvelle conversation repart sans ces informations et supprimer la conversation efface sa mémoire. L’assistant ne modifie pas votre panier et ne garantit pas l’absence d’allergènes.</p><h3>Vos actions</h3><p>Vous pouvez vous déconnecter et supprimer vos conversations. Les procédures de conservation, d’export et de suppression de compte restent à définir avec le restaurant.</p></div>`;
 const terms = () =>
   `${title("Les bonnes règles", "Conditions de commande", "Document de travail à faire valider avant publication.")}<div class="legal stack"><p>Les prix et disponibilités sont confirmés par le serveur avant l’envoi de la commande. Une demande particulière doit être confirmée par l’équipe.</p><p>Seuls les moyens et modes proposés par le serveur sont actifs. Une modification ou une annulation dépend de l’avancement de la préparation. Aucun remboursement automatique n’est implémenté.</p>${note("En mode démo, les prix, horaires et coordonnées sont fictifs et aucune commande réelle n’est transmise.")}</div>`;
 const recovery = () =>
@@ -666,7 +667,7 @@ const notFound = () =>
   );
 
 function chatContent() {
-  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>Votre complice gourmand · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Bessaha ! Moi, c’est Chhiwa.</h2><p>Une envie, un ingrédient, une question sur la carte ?</p><div class="stack">${btn("Un plat végétarien 🌿", "suggest", "secondary", `data-text="Un plat végétarien"`)}${btn("Que contient le tajine ?", "suggest", "secondary", `data-text="Que contient le tajine ?"`)}</div>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.sources?.length ? `<div class="sources">${m.metadata.sources.map((s) => link(s.type === "MENU_ITEM" ? `/dish/${s.id}` : "/help", `Source : ${e(s.title)} ↗`)).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa consulte la carte…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Un plat, une envie, une question…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form><p>Chhiwa peut se tromper. Pour une allergie, confirmez avec l’équipe.</p></div>`;
+  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>M3ak bach tkhtar · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Salam! Ana Chhiwa.</h2><p>Chno chahiti lyoum? Goul lia l-budget w ila 3ndek chi allergie. N9der nhder m3ak b darija.</p><div class="stack">${btn("Un plat végétarien 🌿", "suggest", "secondary", `data-text="Un plat végétarien"`)}${btn("Aidez-moi à choisir 🍽", "suggest", "secondary", `data-text="Aide-moi à choisir un plat"`)}${btn("Vos horaires ?", "suggest", "secondary", `data-text="À quelle heure ouvrez-vous et fermez-vous ?"`)}${btn("J’ai une allergie", "suggest", "secondary", `data-text="J’ai une allergie"`)}</div>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.recommendations?.length ? `<div class="chat-picks">${m.metadata.recommendations.map(p => link(`/dish/${encodeURIComponent(p.id)}`, `<strong>${e(p.name)}</strong><span>${money(p.price)} · Voir le plat ↗</span>`, "chat-pick")).join("")}</div>` : ""}${m.metadata?.sources?.length ? `<div class="sources">${m.metadata.sources.map((s) => link(s.type === "MENU_ITEM" ? `/dish/${s.id}` : "/help", `Source : ${e(s.title)} ↗`)).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa kaychof l-menu…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Kteb b darija, français, العربية…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form><p>Chhiwa y9der yghlet. Ila 3ndek allergie, t2ekked m3a l-equipe.</p></div>`;
 }
 function redrawChat() {
   for (const node of document.querySelectorAll(".chat-surface"))
@@ -951,30 +952,18 @@ async function sendMessage(content) {
           });
     let result;
     if (demo) {
-      const vegetarian = /végét|veget/i.test(content);
-      const selected = vegetarian
-        ? fixture.items.find((item) =>
-            item.dietaryTags.some((tag) =>
-              ["VEGETARIAN", "VEGAN"].includes(tag),
-            ),
-          )
-        : fixture.items.find((item) =>
-            content
-              .toLowerCase()
-              .includes(item.name.split(" ")[0].toLowerCase()),
-          );
+      const previous = state.messages.filter(m => m.role === "ASSISTANT").at(-1)?.metadata?.preferences;
+      const reply = respond(content, fixture.items, fixture.faqs, previous, state.messages.at(-1)?.metadata?.locale || "fr");
       result = {
         message: {
           role: "ASSISTANT",
-          content: /allerg|gluten/i.test(content)
-            ? "Je ne peux pas garantir l’absence de traces. Confirmez avec l’équipe avant de commander."
-            : selected
-              ? `${selected.name} : ${selected.description} ${money(selected.price)}. Informations fictives de démonstration.`
-              : "En démonstration, je peux vous aider à explorer le tajine, le couscous et les briouates. Je ne modifie pas votre panier.",
+          content: reply.answer,
           metadata: {
-            sources: selected
-              ? [{ id: selected.id, title: selected.name, type: "MENU_ITEM" }]
-              : [],
+            preferences: reply.memory,
+            locale: reply.locale,
+            sources: reply.sources,
+            recommendations: reply.recommendations,
+            handoff: reply.handoff,
           },
         },
         version: state.chat.version + 1,

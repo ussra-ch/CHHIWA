@@ -184,3 +184,55 @@ Start the API on port 3000 and run `npm run dev` from `chhiwa-web/`. Open the
 printed URL normally for connected mode or append `?demo=1` for the standalone
 fictional preview. Open `/learn.html` for the explainer. Development servers used
 for this task are stopped at handoff; Docker's pre-existing database is retained.
+
+## Chatbot companion checkpoint — 2026-11-18
+
+Implemented a portable, source-grounded decision layer for connected and demo
+chat. It remembers preferences, exclusions, allergies and a MAD budget within a
+conversation, recommends available dishes, explains listed ingredients and offers
+an optional dessert subject to the same restrictions and combined budget. Unknown
+or unspecified allergens require clarification/staff verification; conflicting
+recipes are identified and never suggested as suitable. A new conversation starts
+fresh. Server memory changes share the existing atomic version/idempotency lock.
+
+Hours/contact/delivery/payment questions use published FAQs. Added friendly
+onboarding, quick questions, dish links, complaint guidance and explicit order
+capability limits. Optional OpenAI FAQ wording receives bounded recent history and
+falls back on provider errors. No API key/model is configured locally; no paid
+calls were made. Core features work without them. This is a bounded assistant,
+not unrestricted natural-language reasoning; PDF ingestion and embeddings remain
+future work and fictional restaurant facts still need replacement before launch.
+
+Verification: 19 API unit tests, 12 PostgreSQL integration tests, six frontend unit
+tests, 32 desktop/mobile browser tests and four connected system tests passed
+(**73 unique tests**). After the final unspecified-allergy safeguard, reran all API
+checks and the four chatbot browser checks plus all four connected system checks.
+Both production builds, API lint, portable-source parity and Git whitespace checks
+passed. Test fixtures and owned development servers were cleaned up; PostgreSQL
+remains running. Changes are local; this request did not include a new push.
+
+The canonical portable engine is `chhiwa-api/src/chatbot/assistant.ts`. Run
+`node chhiwa-web/scripts/sync-assistant.mjs` after modifying it; the identical
+frontend copy keeps each Git branch independently deployable.
+
+## Darija and allergy corrections — 2026-11-20
+
+Corrected both screenshot cases in the portable engine and browser demo. Default
+replies now use Darija/Arabizi, with Arabic-script Darija for Arabic messages.
+Sweet-and-savory requests select matching mains and the preference persists.
+Canelle/cannelle/9erfa declarations resolve, including “en vers”; named rare
+allergens stop the clarification loop. Cinnamon restrictions exclude unspecified
+spice blends and retain the staff-confirmation warning.
+
+Expanded the optional model path from FAQs to contextual non-allergy conversation,
+passing bounded history, current restaurant sources, preferences and grounded
+recommendations. Safety/action handoffs still bypass the model. API key/model
+configuration remains absent locally at this checkpoint; user will configure it.
+No live paid model request was made, so provider checks remain mocked. The demo
+never calls the provider; use connected mode and restart the API after configuring.
+
+Passed 24 API unit tests, 13 real-PostgreSQL integration tests, six frontend unit
+tests, six desktop/mobile chatbot checks (including both screenshot regressions)
+and four connected system checks: 53 targeted checks. Both builds, API lint,
+portable-source parity and Git whitespace checks passed. Test-owned servers were
+stopped and fixtures cleaned up. Source changes remain local and uncommitted.

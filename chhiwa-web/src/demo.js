@@ -16,8 +16,8 @@ export const faqs = [
   },
   {
     id: "demo-hours",
-    question: "Quand et où vous retrouver ?",
+    question: "Quels sont les horaires et l’adresse ?",
     answer:
-      "Restaurant fictif : 12 rue du Soleil, Casablanca. Tous les jours 12h–22h. Livraison fictive Casablanca, 15 MAD. Contact de démonstration : bonjour@chhiwa.example.",
+      "Restaurant fictif : 12 rue du Soleil, Casablanca. Tous les jours 12h–22h. La livraison est désactivée dans cette démonstration. Contact de démonstration : bonjour@chhiwa.example.",
   },
 ];

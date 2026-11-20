@@ -209,3 +209,40 @@ The initial push could not obtain an HTTPS username. The existing GitHub CLI
 login and SSH key were valid outside the sandbox. Used the CLI credential helper
 for the initial main push, then set both repository remotes to verified SSH
 authentication. No access token was written into the repository.
+
+## Chatbot treated a budget as an unknown allergen
+The new multi-allergen parser initially interpreted “budget 60 MAD” after a comma
+as another allergen. Restricted that check to ingredient declarations and added a
+real-database regression covering two allergies plus a budget. The corrected
+12-test API integration suite passed.
+
+## Demo chatbot could not find its opening-hours FAQ
+The demo FAQ title did not identify its hours, and the answer used “12h–22h”
+without an hours keyword. Gave the FAQ an explicit hours/address title so it uses
+the same intent matcher as the connected chatbot.
+
+## A browser run overlapped source edits
+A development-server reload reset the meal carousel during its pause test.
+Completed the edits and reran browser verification against stable source files.
+A separate API test invocation without network permission failed with EPERM;
+rerunning with local-server/database access passed.
+
+## Darija cravings fell through to the unknown-answer fallback
+The assistant recognized mostly French/English keywords and only called the model
+for FAQ replies. Added Arabizi/Arabic-script Darija food and hours aliases, default
+Darija replies, remembered sweet-and-savory preferences, and broader contextual
+model responses when configured. Regression checks include the exact reported
+“brit nakol chi haja malha w hlwa en meme temps” message.
+
+## Cinnamon allergy clarification loop
+The fixed allergen vocabulary missed “canelle” and never resolved the pending
+question. Added cinnamon spellings/9erfa, accepted “en vers/envers” declarations,
+and retained rare allergens by their supplied names. Spice blends need human
+confirmation for cinnamon restrictions. Both reported turns now pass browser
+and real-PostgreSQL service tests.
+
+## Expanded chatbot tests reached the shared HTTP rate limit
+Adding three rapid turns brought the integration suite over the existing 12-message
+per-minute IP quota. Kept production limits intact and exercised the extra
+conversation at the service layer against real PostgreSQL transactions; existing
+HTTP/controller checks still run. All 13 integration tests then passed.

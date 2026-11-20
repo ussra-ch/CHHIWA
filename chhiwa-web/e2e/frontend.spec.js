@@ -363,6 +363,58 @@ test("chat opens, answers with source links, and closes by keyboard", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+test("chat remembers allergies for desserts, links dishes and resets with a new conversation", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ouvrir le chatbot" }).click();
+  const input = page.getByRole("textbox", { name: "Votre message" });
+  const send = async (text) => {
+    await input.fill(text);
+    await page.getByRole("button", { name: "Envoyer le message" }).click();
+  };
+  await send("Je suis allergique aux amandes et au lait");
+  await send("Et un dessert ?");
+  const last = page.locator(".bubble:not(.user)").last();
+  await expect(last).toContainText("Orange");
+  await expect(last).toContainText("traces");
+  await expect(last).not.toContainText("Crème");
+  await expect(
+    page.locator(".chat-picks").last().getByRole("link").first(),
+  ).toHaveAttribute("href", /dish/);
+  await page.getByRole("button", { name: "Nouveau", exact: true }).click();
+  await send("Un dessert");
+  await expect(page.locator(".bubble:not(.user)").last()).toContainText(
+    "Crème",
+  );
+  await send("Vos horaires ?");
+  await expect(page.locator(".bubble:not(.user)").last()).toContainText(
+    "12h 7ta 22h",
+  );
+});
+test("chat understands Arabizi cravings and the reported cinnamon allergy spelling", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ouvrir le chatbot" }).click();
+  const send = async (text) => {
+    await page.getByRole("textbox", { name: "Votre message" }).fill(text);
+    await page.getByRole("button", { name: "Envoyer le message" }).click();
+  };
+  await send("brit nakol chi haja malha w hlwa en meme temps");
+  await expect(page.locator(".bubble:not(.user)").last()).toContainText(
+    "pruneaux",
+  );
+  await send("je suis allergique en vers la canelle");
+  await expect(page.locator(".bubble:not(.user)").last()).toContainText(
+    "cannelle",
+  );
+  await expect(page.locator(".bubble:not(.user)").last()).not.toContainText(
+    "Chno smit",
+  );
+  await send("la canelle");
+  await expect(page.locator(".bubble:not(.user)").last()).not.toContainText(
+    "Chno smit",
+  );
+});
 test("unimplemented services are honest and unknown routes recover", async ({
   page,
 }) => {
