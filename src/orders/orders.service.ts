@@ -132,10 +132,33 @@ export class OrdersService {
   }
 
   async list(query: OrdersQueryDto, actor?: Actor) {
-    const where = {
+    const where: Prisma.OrderWhereInput = {
       ...(actor ? { userId: actor.id } : {}),
       status: query.status,
+      paymentStatus: query.paymentStatus,
+      type: query.type,
+      ...(query.from || query.to
+        ? {
+            createdAt: {
+              ...(query.from ? { gte: new Date(query.from) } : {}),
+              ...(query.to ? { lte: new Date(query.to) } : {}),
+            },
+          }
+        : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { customerName: { contains: query.search, mode: 'insensitive' } },
+              { customerPhone: { contains: query.search } },
+              ...(/^#?\d{1,18}$/.test(query.search)
+                ? [{ orderNumber: BigInt(query.search.replace('#', '')) }]
+                : []),
+            ],
+          }
+        : {}),
     };
+    if (query.from && query.to && new Date(query.from) > new Date(query.to))
+      throw new BadRequestException('Start date must precede end date');
     const [items, total] = await this.db.$transaction([
       this.db.order.findMany({
         where,

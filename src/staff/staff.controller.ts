@@ -9,13 +9,19 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
-import { IsBoolean, IsEnum } from 'class-validator';
+import { Type } from 'class-transformer';
+import { DashboardService } from './dashboard.service.js';
+import { IsBoolean, IsEnum, IsIn, IsInt } from 'class-validator';
 import { CurrentActor, Roles } from '../auth/access.js';
 import type { Actor } from '../auth/access.js';
 import { publicUser } from '../auth/auth.service.js';
 import { PaginationDto } from '../common/dto.js';
 import { DatabaseService } from '../database/database.service.js';
 import { UserRole } from '../generated/prisma/enums.js';
+
+class DashboardQueryDto {
+  @Type(() => Number) @IsInt() @IsIn([1, 7, 30, 90]) days = 7;
+}
 
 class UserAccessDto {
   @IsEnum(UserRole) role: UserRole;
@@ -25,30 +31,12 @@ class UserAccessDto {
 @Roles('ADMIN', 'STAFF')
 @Controller('staff')
 export class StaffController {
-  constructor(private readonly db: DatabaseService) {}
-  @Get('dashboard') async dashboard() {
-    const day = new Date();
-    day.setUTCHours(0, 0, 0, 0);
-    const [statuses, payments, unavailable] = await this.db.$transaction([
-      this.db.order.groupBy({
-        by: ['status'],
-        where: { createdAt: { gte: day } },
-        _count: true,
-      }),
-      this.db.order.aggregate({
-        where: { createdAt: { gte: day }, paymentStatus: 'PAID' },
-        _sum: { total: true },
-      }),
-      this.db.menuItem.count({ where: { isAvailable: false } }),
-    ]);
-    return {
-      since: day,
-      timezone: 'UTC',
-      statuses,
-      collectedTotal: payments._sum.total?.toFixed(2) ?? '0.00',
-      currency: 'MAD',
-      unavailableDishes: unavailable,
-    };
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly reporting: DashboardService,
+  ) {}
+  @Get('dashboard') dashboard(@Query() query: DashboardQueryDto) {
+    return this.reporting.get(query.days);
   }
   @Roles('ADMIN') @Get('users') async users(@Query() query: PaginationDto) {
     const [items, total] = await this.db.$transaction([

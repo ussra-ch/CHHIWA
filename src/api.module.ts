@@ -18,6 +18,7 @@ import {
 import { ChatbotService } from './chatbot/chatbot.service.js';
 import { KnowledgeService } from './chatbot/knowledge.service.js';
 import { AiService } from './chatbot/ai.service.js';
+import { DashboardService } from './staff/dashboard.service.js';
 import { StaffController } from './staff/staff.controller.js';
 
 @Module({
@@ -38,6 +39,7 @@ import { StaffController } from './staff/staff.controller.js';
     ChatbotService,
     KnowledgeService,
     AiService,
+    DashboardService,
   ],
 })
 export class ApiModule {}

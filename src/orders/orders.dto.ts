@@ -8,6 +8,7 @@ import {
   IsEnum,
   IsInt,
   IsString,
+  IsISO8601,
   IsUUID,
   Length,
   Matches,
@@ -17,7 +18,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Trim, PaginationDto } from '../common/dto.js';
-import { OrderStatus, OrderType } from '../generated/prisma/enums.js';
+import {
+  OrderStatus,
+  OrderType,
+  PaymentStatus,
+} from '../generated/prisma/enums.js';
 
 export class AddressDto {
   @Trim() @IsString() @Length(3, 300) street: string;
@@ -61,6 +66,11 @@ export class CreateOrderDto extends BasketDto {
 
 export class OrdersQueryDto extends PaginationDto {
   @Optional() @IsEnum(OrderStatus) status?: OrderStatus;
+  @Optional() @IsEnum(PaymentStatus) paymentStatus?: PaymentStatus;
+  @Optional() @IsEnum(OrderType) type?: OrderType;
+  @Optional() @Trim() @IsString() @MaxLength(100) search?: string;
+  @Optional() @IsISO8601({ strict: true }) from?: string;
+  @Optional() @IsISO8601({ strict: true }) to?: string;
 }
 
 export class OrderStatusDto {

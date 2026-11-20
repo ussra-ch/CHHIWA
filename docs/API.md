@@ -112,8 +112,8 @@ password, and invalidates its sessions. Sign in again afterward.
 
 | Method | Path | Input / behavior |
 | --- | --- | --- |
-| GET | `/staff/dashboard` | Counts/statuses and collected totals for the UTC day |
-| GET | `/staff/orders` | Paginated, optional `status` |
+| GET | `/staff/dashboard?days=7` | Casablanca reporting for 1, 7, 30 or 90 days, live queue and content health |
+| GET | `/staff/orders` | Paginated filters: `status`, `paymentStatus`, `type`, `search`, ISO `from`/`to` |
 | GET | `/staff/orders/:id` | Staff order view |
 | PATCH | `/staff/orders/:id/status` | `{expectedStatus,status}` |
 | POST | `/staff/orders/:id/collect-cash` | Staff acknowledgment of received cash |
@@ -235,3 +235,30 @@ localization, staff knowledge/document review and persistent store settings.
 Session expiry cleanup and a shared rate-limit store are also required when
 operating long-lived multi-instance deployments. NestJS Observe is opt-in through
 `OBSERVE_ENABLED=true` with actual credentials; local tests leave it disabled.
+
+## Restaurant reporting
+
+`GET /staff/dashboard?days=1|7|30|90` is restricted to STAFF/ADMIN. It returns
+`summary`, `previous`, daily `series`, status/channel counts, the five best-selling
+paid dish snapshots, `menu` completeness counts, aggregate `assistant` activity,
+aggregate `customers`, and the eight oldest active orders in `queue`. Queue totals
+cover all dates; selected-period metrics use Africa/Casablanca civil midnight,
+including offset changes. Current-day reports end at generation time. Previous
+periods are full calendar days, so the current partial day is disclosed in the UI.
+
+A repeatable-read transaction keeps component totals consistent. MAD money uses
+Prisma Decimal. Paid totals count orders created in the selected period that are
+currently PAID and not CANCELLED; REFUNDED amounts are excluded. Basket average
+uses paid orders. Item amounts use historical line snapshots. These are not profit
+or cash-receipt-date reports: costs, actual payment timestamps, stock counts,
+visitor analytics and reviews are not stored. No fabricated metrics fill gaps.
+Customer counts use distinct ordering phone numbers, not inferred people, and
+new accounts are counted separately. Chat handoff counts include allergy/action
+precautions and must not be interpreted as a customer satisfaction score.
+
+`GET /staff/orders` searches customer names/phone substrings or an exact order
+number (with optional `#`), filters payment/service/state, and paginates up to 50
+rows. ISO date bounds are inclusive and validated for order. Customer `/orders`
+uses the same filters while retaining mandatory account ownership. Response
+projections continue to exclude checkout keys, request hashes and guest secrets.
+Access administration remains ADMIN-only and prevents self-access changes.

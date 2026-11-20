@@ -1,3 +1,4 @@
+import { Prisma } from '../src/generated/prisma/client.js';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
@@ -487,6 +488,74 @@ describe('CHHIWA API (real PostgreSQL)', () => {
         (source: { id: string }) => source.id === itemId,
       ),
     ).toBe(false);
+  });
+
+  it('protects restaurant reporting and provides consistent Casablanca aggregates and staff filters', async () => {
+    await request(app.getHttpServer()).get(url('/staff/dashboard')).expect(401);
+    await request(app.getHttpServer())
+      .get(url('/staff/dashboard'))
+      .set({ Authorization: `Bearer ${outsiderToken}` })
+      .expect(403);
+    await request(app.getHttpServer())
+      .get(url('/staff/users'))
+      .set(auth())
+      .expect(403);
+    await request(app.getHttpServer())
+      .get(url('/staff/dashboard?days=365'))
+      .set(auth())
+      .expect(400);
+    const report = await request(app.getHttpServer())
+      .get(url('/staff/dashboard?days=7'))
+      .set(auth())
+      .expect(200);
+    expect(report.body.timezone).toBe('Africa/Casablanca');
+    expect(report.body.series).toHaveLength(7);
+    expect(report.body.summary.orders).toBe(
+      report.body.statuses.reduce(
+        (n: number, s: { _count: number }) => n + s._count,
+        0,
+      ),
+    );
+    const seriesTotal = report.body.series.reduce(
+      (n: Prisma.Decimal, p: { paidTotal: string }) => n.add(p.paidTotal),
+      new Prisma.Decimal(0),
+    );
+    expect(seriesTotal.toFixed(2)).toBe(report.body.summary.paidTotal);
+    expect(
+      report.body.queue.items.every(
+        (o: { status: string; guestTokenHash?: string }) =>
+          !['CANCELLED', 'COMPLETED'].includes(o.status) && !o.guestTokenHash,
+      ),
+    ).toBe(true);
+    expect(report.body).not.toHaveProperty('OPENAI_API_KEY');
+    const filtered = await request(app.getHttpServer())
+      .get(
+        url(
+          `/staff/orders?search=${marker}&paymentStatus=PAID&type=PICKUP&limit=1`,
+        ),
+      )
+      .set(auth())
+      .expect(200);
+    expect(filtered.body.items.length).toBeLessThanOrEqual(1);
+    const byNumber = await db.order.findUniqueOrThrow({
+      where: { id: orderId },
+    });
+    const found = await request(app.getHttpServer())
+      .get(url(`/staff/orders?search=%23${byNumber.orderNumber}`))
+      .set(auth())
+      .expect(200);
+    expect(found.body.items.map((o: { id: string }) => o.id)).toContain(
+      orderId,
+    );
+    const owned = await request(app.getHttpServer())
+      .get(url(`/orders?search=%23${byNumber.orderNumber}`))
+      .set({ Authorization: `Bearer ${outsiderToken}` })
+      .expect(200);
+    expect(owned.body.items).toEqual([]);
+    await request(app.getHttpServer())
+      .get(url('/staff/orders?from=2026-12-02&to=2026-12-01'))
+      .set(auth())
+      .expect(400);
   });
 
   it('revokes sessions on password change and logout', async () => {
