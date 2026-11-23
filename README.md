@@ -41,3 +41,15 @@ For a read-only fictional preview, open `/?demo=1#/admin`; it sends no mutations
 To grant your own registered account administrator access, use the existing local
 script from `chhiwa-api/`: `npm run admin:promote -- your-account@example.com`, then
 sign in again. No default administrator password or public role-switch exists.
+
+## Hosted demo
+
+- Website: https://chhiwa.vercel.app
+- Admin preview: https://chhiwa.vercel.app/#/admin
+- Project explainer: https://chhiwa.vercel.app/learn.html
+
+Published on Vercel in explicit demo mode. Menu content is fictional; checkout is
+browser-local, the chatbot uses the local Darija fallback, and admin data is a
+read-only preview. Real accounts/orders and provider AI require a hosted API and
+PostgreSQL connection. Vercel's GitHub integration still needs repository access;
+this release was deployed through the authenticated CLI.

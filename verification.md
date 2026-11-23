@@ -271,3 +271,30 @@ browser checks. Subsequently expanded chart-day/pagination assertions and reran
 both admin checks on desktop/mobile. Both production builds, API lint, whitespace
 checks and visual desktop/mobile QA passed. Test-owned servers stopped and
 fixtures cleaned up; existing PostgreSQL retained. No schema migration required.
+
+## Vercel demo publication — 2026-11-23
+
+Confirmed both existing GitHub branches were up to date. User selected “Publish
+the demo now” because PostgreSQL currently runs on the local computer. Added
+frontend Vercel build configuration and upload exclusions, kept .vercel and all
+environment files ignored, and pushed source checkpoint 592b676 to main. Backend
+remains at 21d289f, already pushed. The user-edited credential-looking prompts.md
+line remains local and was not included in GitHub or the frontend upload.
+
+Created Vercel project chhiwa using the existing authenticated account and set
+VITE_DEMO=true for production and preview. The GitHub integration could not attach
+to ussra-ch/CHHIWA, so deployed the frontend directly through the CLI. Automatic
+Git-based redeployment requires granting the Vercel GitHub app repository access.
+No database, provider key, server environment, account data or backups were uploaded.
+
+Production deployment dpl_5QWaQLswh5ypGd2bkrsBfGx11KZC reached READY and is aliased
+at https://chhiwa.vercel.app. Anonymous HTTP checks returned 200 for the homepage
+and /learn.html. Browser checks on the public alias confirmed the homepage, a
+loaded featured-dish image, the reported Arabizi sweet-and-savory chatbot query,
+four admin metric cards, and a 390px mobile admin layout without page overflow.
+No browser runtime errors or API mutations occurred. The demo build and all seven
+frontend unit checks passed before publication.
+
+This is the requested fictional demo, not a connected production ordering system:
+checkout stays browser-local, admin is read-only, and the chatbot uses its local
+fallback. No paid live AI request or hosted PostgreSQL provisioning was performed.
