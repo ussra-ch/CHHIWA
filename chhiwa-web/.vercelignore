@@ -1,0 +1,9 @@
+node_modules
+.vercel
+dist
+test-results
+playwright-report
+e2e
+test
+.env*
+*.log

@@ -263,3 +263,13 @@ Seeded image paths use /assets while editable remote photos require HTTPS. A
 bundled path prefilled into a URL input failed browser validation. Show the
 current image separately and leave the replacement URL empty for bundled photos;
 omitting a replacement preserves the stored image during updates.
+
+## Vercel Git integration could not attach the repository
+Vercel created the CHHIWA project, but its Git integration could not access
+ussra-ch/CHHIWA. GitHub pushes still work through the existing SSH connection.
+Use an authenticated source deployment through Vercel CLI; automatic deployments
+from future Git pushes require granting the Vercel GitHub integration access.
+
+## Cached Vercel CLI uses a different executable path
+The cached CLI package exposes dist/vc.js, rather than dist/index.js. Read its
+package metadata and used the declared executable; no new global install needed.

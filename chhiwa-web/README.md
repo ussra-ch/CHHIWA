@@ -121,3 +121,19 @@ it is not profit or a receipt-date ledger. Restaurant service configuration is
 read-only and reflects server settings. Stocks, reservations, costs and reviews
 are not tracked. The preview's sample data is labeled and never substitutes for a
 failed real API connection. CSV exports neutralize spreadsheet formulas.
+
+## Vercel demo deployment
+
+This frontend can deploy directly from `chhiwa-web/` with the committed
+`vercel.json`. The Vercel project must set `VITE_DEMO=true` in production and
+preview while no hosted backend/database is configured. This is a build-time
+public feature flag, not a secret. It enables the working fictional menu, local
+chatbot and read-only admin preview without a query parameter. It does not
+simulate a connected account, paid AI provider or real order submission.
+
+Run `vercel --prod` from this directory after linking the Vercel project. The
+`.vercel` link and environment files remain ignored. Only frontend source and
+public assets are deployed; local database credentials, backups and prompts.md
+are not included. GitHub automatic deployments require the Vercel GitHub app to
+have access to the repository. For a future connected deployment, configure a
+hosted backend/database, set VITE_API_BASE and disable the VITE_DEMO build flag.
