@@ -180,6 +180,7 @@ export function respond(
   language = 'fr',
 ) {
   const q = normalize(question)
+    .replace(/\b(?:w?ma\s?y?kou?nch|w?maykounch|w?maykunch|makanbghich)\s*(?:fih|fiha|menno|menha)?\b/g, 'sans')
     .replace(/\bchicken\b/g, 'poulet')
     .replace(/\btagine\b/g, 'tajine')
     .replace(/\bbeef\b/g, 'boeuf')
@@ -187,7 +188,7 @@ export function respond(
     .replace(/\bvegetables\b/g, 'legumes')
     .replace(/\b(brit|bghit|bghite|bghiti| بغيت)\b/g, 'veux')
     .replace(/\b(nakol|nakoul|nkol|makla|makla)\b|ناكل|ماكلة/g, 'manger')
-    .replace(/\b(hlwa|7lwa|7lowa|hلوة)\b|حلوة|حلو/g, 'sucre')
+    .replace(/\b(w?hlwa|w?7lwa|7lowa|hلوة)\b|حلوة|حلو/g, 'sucre')
     .replace(/\b(malha|mal7a|male7|mel7a)\b|مالحة|مالح/g, 'sale')
     .replace(/\b(djaj|djej)\b|دجاج/g, 'poulet')
     .replace(/\b(l7em|lhem)\b|لحم/g, 'boeuf')
@@ -358,7 +359,7 @@ export function respond(
   const drink = (m: Meal) => /boisson|drink/.test(category(m));
   const entry = (m: Meal) => /entree|starter/.test(category(m));
   const line = (m: Meal) =>
-    `${m.name} — ${Number(m.price).toFixed(2)} ${m.currency}${m.description ? ` : ${m.description}` : ''}`;
+    `${m.name} — ${Number(m.price).toFixed(2)} ${m.currency}`;
   const offer = (m: Meal, reason: string) => {
     sourceMeal(m);
     recommendations.push({
@@ -618,6 +619,17 @@ export function respond(
         ),
       ),
     );
+  // The catalog does not specify serving sizes, so do not imply a plate feeds a group.
+  if (/\b(?:[2-9]|[1-9]\d)\s*(?:personnes?|people|persons?|pers\.?|nass)\b/.test(q)) {
+    const groupReply = locale === 'dar'
+      ? 'L-menu ma kay7eddedch ch7al men personne kaykfi kol plat. Ma n9derch n2ekked lik commande l-jma3a f had budget. T2ekked men taille des portions 9bel ma tkhtar.'
+      : locale === 'en'
+        ? 'The menu does not specify portion sizes, so I cannot confirm a group order within this budget. Please check the serving sizes before choosing.'
+        : locale === 'ary' || locale === 'ar'
+          ? 'القائمة لا تحدد حجم الحصص، لذلك لا أستطيع تأكيد وجبة للمجموعة ضمن هذه الميزانية. يرجى التحقق من حجم الحصص قبل الاختيار.'
+          : 'La carte ne précise pas la taille des portions. Je ne peux donc pas confirmer un repas pour le groupe dans ce budget. Vérifiez les portions avant de choisir.';
+    return finish(warning + groupReply);
+  }
   const chosen = candidates.slice(0, 3);
   if (!chosen.length)
     return finish(warning + t.none + (handoff ? '\n\n' + t.safety : ''));
@@ -627,7 +639,7 @@ export function respond(
   ]
     .filter(Boolean)
     .join(' · ');
-  let answer = `${warning}${handoff ? t.options : t.choice}${reason ? ` (${reason})` : ''} :\n\n${chosen.map((m) => offer(m, reason)).join('\n\n')}`;
+  let answer = `${warning}${handoff ? t.options : t.choice}${reason ? ` (${reason})` : ''} :\n\n${chosen.map((m) => `• ${offer(m, reason)}`).join('\n')}`;
   // Offer only one extra, and keep the combined price within the stated budget.
   const extra =
     !wantsDessert &&

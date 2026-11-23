@@ -52,6 +52,7 @@ const state = {
   vegetarian: false,
   offset: 0,
   total: 0,
+  upsell: null,
 };
 let renderId = 0;
 let lastFocus;
@@ -95,10 +96,10 @@ function toast(text) {
 }
 function header() {
   const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-  return `<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/help", "Aide")}${state.user?.role !== "CUSTOMER" && state.user ? link("/admin", "Le comptoir") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
+  return `<div class="ribbon">BESSAHA ! · Des recettes marocaines, une bonne dose de bonheur.</div><header><div class="wrap header">${link("/", "chhiwa.", "logo")}<nav aria-label="Navigation principale" id="navigation">${link("/menu", "La carte")}${link("/story", "Notre histoire")}${link("/contact", "Contact")}<a href="/learn.html">Comprendre le projet ↗</a>${state.user?.role !== "CUSTOMER" && state.user ? link("/admin", "Le comptoir") : ""}</nav><div class="tools">${link(state.user ? "/account" : "/login", state.user ? e(state.user.name.split(" ")[0]) : "Mon compte", "account-link")}${link("/cart", `Panier · ${count}`, "btn small")}<button class="icon-btn nav-toggle" data-action="nav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation">☰</button></div></div></header>`;
 }
 const footer = () =>
-  `<footer><div class="wrap footer">${link("/", "chhiwa.", "logo")}<div class="footer-links">${link("/story", "Notre histoire")}${link("/contact", "Contact")}${link("/privacy", "Confidentialité")}${link("/terms", "Conditions")}<a href="/learn.html">Comprendre le projet ↗</a></div><span>Du Maroc, avec amour ♡</span></div></footer><div class="mobile-nav" aria-label="Navigation mobile">${link("/", "Accueil")}${link("/menu", "La carte")}${link("/chat", "✦ Chhiwa")}${link("/account", "Compte")}</div><button class="chat-launch" data-action="open-chat" aria-label="Ouvrir le chatbot"><span>✦</span>Un coup de faim ?</button>`;
+  `<footer><div class="wrap footer">${link("/", "chhiwa.", "logo")}<span>made with ❤️ by ychatoua</span></div></footer><div class="mobile-nav" aria-label="Navigation mobile">${link("/", "Accueil")}${link("/menu", "La carte")}${link("/chat", "✦ Chhiwa")}${link("/account", "Compte")}</div><button class="chat-launch" data-action="open-chat" aria-label="Ouvrir le chatbot"><img src="/assets/mascot.png" alt=""><span class="chat-launch-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h14v10H11l-4 3v-3H5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 10.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>`;
 function dish(item) {
   const image = e(safeImage(item.imageUrl || "/assets/mascot.png"));
   const tag = item.dietaryTags?.includes("VEGAN")
@@ -108,8 +109,6 @@ function dish(item) {
       : "À savourer";
   return `<article class="dish"><div class="dish-stage"><img class="dish-backdrop" src="${image}" alt="" loading="eager"><span class="tag dish-tag">${tag}</span>${link(`/dish/${item.id}`, `<img class="dish-plate" src="${image}" alt="${e(item.name)}" loading="eager">`, "dish-image-link")}</div><div class="dish-content"><h3>${link(`/dish/${item.id}`, e(item.name))}</h3><span class="price">${money(item.price)}</span><p class="muted">${e(item.description)}</p><div class="dish-foot">${btn("Ajouter +", "add", "dish-add", `data-id="${e(item.id)}"`)}${link(`/dish/${item.id}`, "Voir la recette ↗", "dish-recipe")}</div></div></article>`;
 }
-const callout = () =>
-  `<div class="assistant-callout box"><img src="/assets/mascot.png" alt=""><div><h3>Une envie, pas encore une idée ?</h3><p class="muted">Dites à Chhiwa ce que vous aimez.</p></div>${btn("Aidez-moi à choisir ↗", "open-chat")}</div>`;
 async function loadAllMenu(filters = {}) {
   const items = [];
   let total;
@@ -147,7 +146,7 @@ function fullCatalog(items, id = "full-menu") {
   const visible = [...groups.values()].filter(
     (category) => category.items.length,
   );
-  return `<section class="section full-catalog" id="${id}" aria-label="Tous les plats et boissons"><div class="section-head"><h2>Tous les plats & boissons.</h2><span class="muted">${items.length} articles</span></div><nav class="catalog-categories" aria-label="Parcourir les catégories">${visible.map((category) => `<a class="pill" href="#${route()}" data-action="catalog-category" data-target="${e(id)}-${e(category.id)}">${e(category.name)} <span>${category.items.length}</span></a>`).join("")}</nav>${visible.map((category) => `<section class="catalog-group" id="${e(id)}-${e(category.id)}"><h3 class="catalog-category-title">${e(category.name)} <span>${category.items.length}</span></h3><div class="catalog-grid">${category.items.map((item) => `<article class="catalog-card"><a href="#/dish/${e(item.id)}" class="catalog-photo"><img src="${e(safeImage(item.imageUrl || "/assets/mascot.png"))}" alt="${e(item.name)}" loading="lazy">${!item.imageUrl ? "<small>Photo à venir</small>" : ""}</a><div class="catalog-info"><h4>${link(`/dish/${item.id}`, e(item.name))}</h4><p>${e(item.description)}</p><div class="catalog-card-foot"><span class="price">${money(item.price)}</span>${btn("+", "add", "catalog-add", `data-id="${e(item.id)}" aria-label="Ajouter ${e(item.name)}"`)}</div></div></article>`).join("")}</div></section>`).join("")}</section>`;
+  return `<section class="section full-catalog" id="${id}" aria-label="Tous les plats et boissons"><div class="section-head"><h2>Tous les plats & boissons.</h2></div>${visible.map((category) => `<section class="catalog-group" id="${e(id)}-${e(category.id)}"><div class="catalog-group-head"><h3 class="catalog-category-title">${e(category.name)} <span>${category.items.length}</span></h3><div class="catalog-controls">${btn("←", "catalog-scroll", "secondary small", `data-direction="-1" aria-label="${e(category.name)} : précédent" aria-controls="${e(id)}-${e(category.id)}-items"`)}${btn("→", "catalog-scroll", "secondary small", `data-direction="1" aria-label="${e(category.name)} : suivant" aria-controls="${e(id)}-${e(category.id)}-items"`)}</div></div><div class="catalog-grid" id="${e(id)}-${e(category.id)}-items" role="region" aria-label="${e(category.name)}" tabindex="0">${category.items.map((item) => `<article class="catalog-card"><a href="#/dish/${e(item.id)}" class="catalog-photo"><img src="${e(safeImage(item.imageUrl || "/assets/mascot.png"))}" alt="${e(item.name)}" loading="lazy">${!item.imageUrl ? "<small>Photo à venir</small>" : ""}</a><div class="catalog-info"><h4>${link(`/dish/${item.id}`, e(item.name))}</h4><p>${e(item.description)}</p>${link(`/dish/${item.id}`, "Voir les détails ↗", "catalog-details")}<div class="catalog-card-foot"><span class="price">${money(item.price)}</span>${btn("+", "add", "catalog-add", `data-id="${e(item.id)}" aria-label="Ajouter ${e(item.name)}"`)}</div></div></article>`).join("")}</div></section>`).join("")}</section>`;
 }
 let disposeDishMotion = () => {};
 let disposeHeroMotion = () => {};
@@ -509,21 +508,11 @@ const apiUnavailable = () =>
   ) +
   `<div class="actions">${btn("Réessayer", "retry")}<a class="btn secondary" href="?demo=1">Voir la démonstration</a></div>`;
 function home() {
-  return `<div class="hero"><div>${title("Bonjour les gourmands / مرحبا", "C’est l’heure<br>de se régaler.", "Un tajine qui mijote. Une table qui rassemble.<br>Vos envies, notre cuisine. Bessaha !")}<div class="actions">${link("/menu", "Explorer la carte ↗", "btn")}${link("/story", "Notre histoire ↓", "text-link")}</div><div class="hero-greeter"><div class="mascot-performer"><img class="greeting-tajine" src="/assets/mascot.png" alt="Notre tajine souriant"><span class="mascot-ground" aria-hidden="true"></span></div><p class="mascot-bubble">Bessaha !<span>Une bonne dose de bonheur.</span></p></div></div>${homeHeroStage()}</div><div class="promise"><span>100% Beldi</span><span>✦</span><span>Généreux par nature</span><span>✦</span><span>À partager !</span></div><section class="section"><div class="section-head"><h2>Les chouchous de la maison.</h2>${link("/menu", "Toute la carte ↗", "text-link")}</div><div class="dish-carousel" id="menu-dishes" role="region" aria-label="Les chouchous animés" tabindex="0">${state.items.map(dish).join("")}</div>${!state.items.length ? apiUnavailable() : ""}</section>${fullCatalog(state.items, "home-menu")}${callout()}<section class="section split equal"><div>${title("De notre cuisine à votre table", "Comme à la maison.<br>En plus chhiwa.")}<p class="lead">Le parfum des épices. Le temps d’un plat qui mijote. Et le plaisir de se retrouver.</p></div><div class="stack">${[
-    ["01", "Des recettes qui ont une histoire"],
-    ["02", "Le temps de bien faire"],
-    ["03", "Le plaisir, ça se partage"],
-  ]
-    .map(
-      ([n, s]) =>
-        `<div><p class="eyebrow">${n} / Notre cuisine</p><h3>${s}</h3></div>`,
-    )
-    .join(
-      "",
-    )}</div></section><section class="section"><h2>Une petite question avant de goûter ?</h2>${faqList()}${link("/help", "Toutes les réponses ↗", "text-link")}</section>`;
+  return `<div class="hero"><div><h1>C’est l’heure<br>de se régaler.</h1><p class="lead">Un tajine qui mijote. Une table qui rassemble.<br>Vos envies, notre cuisine. Bessaha !</p></div>${homeHeroStage()}</div><div class="promise"><span>100% Beldi</span><span>✦</span><span>Généreux par nature</span><span>✦</span><span>À partager !</span></div>${fullCatalog(state.items, "home-menu")}<section class="section home-story"><div class="home-story-copy"><p class="eyebrow">De notre cuisine à votre table</p><h2>Comme à la maison.<br><em>En plus chhiwa.</em></h2><p>Le parfum des épices, un plat qui mijote et le plaisir de se retrouver autour de la table.</p>${link("/story", "Découvrir notre histoire ↗", "text-link")}</div><div class="home-story-visual"><img src="/assets/couscous.png" alt="Un couscous généreux"><span class="home-story-stamp" aria-hidden="true">FAIT AVEC<br>♥</span></div><div class="home-story-values"><div><span>01</span><strong>Des recettes qui ont une histoire</strong></div><div><span>02</span><strong>Le temps de bien faire</strong></div><div><span>03</span><strong>Le plaisir, ça se partage</strong></div></div></section><section class="section"><h2>Une petite question avant de goûter ?</h2>${faqList(3)}</section>`;
 }
-const faqList = () =>
+const faqList = (limit = state.faqs.length) =>
   state.faqs
+    .slice(0, limit)
     .map(
       (f) =>
         `<details><summary>${e(f.question)}</summary><p>${e(f.answer)}</p></details>`,
@@ -557,7 +546,7 @@ async function menu() {
       if (!state.items.some((i) => i.id === item.id)) state.items.push(item);
     }
   }
-  return `${title("La carte", "Alors, qu’est-ce qui vous fait envie ?", "Des recettes beldi, des assiettes généreuses. Trouvez votre prochain coup de cœur.")}<form data-form="filters" class="search">${field("search", "Rechercher un plat", state.search, "search", 'maxlength="100"')}${select("category", "Catégorie", [["", "Tout goûter"], ...state.categories.map((c) => [c.id, c.name])], state.category)}<label class="check"><input type="checkbox" name="vegetarian" ${state.vegetarian ? "checked" : ""}> Végétarien</label><button class="btn">Rechercher</button></form>${callout()}<div class="section-head"><h2>Les incontournables</h2><span class="muted">${total} plat${total !== 1 ? "s" : ""} et boissons</span></div><div class="menu-browse"><p class="muted">Faites défiler, trouvez votre coup de cœur.</p><div class="actions">${btn("←", "browse-dishes", "secondary small", 'data-direction="-1" aria-label="Plats précédents" aria-controls="menu-dishes"')}${btn("→", "browse-dishes", "secondary small", 'data-direction="1" aria-label="Plats suivants" aria-controls="menu-dishes"')}</div></div><div class="dish-carousel" id="menu-dishes" role="region" aria-label="Plats à découvrir" tabindex="0">${items.map(dish).join("")}</div>${!items.length ? empty("Pas encore au menu.", "Essayez un autre mot ou retirez les filtres.", btn("Réinitialiser les filtres", "clear-filters")) : ""}${fullCatalog(items)}${note("Une allergie ? Consultez la fiche et confirmez les risques de traces avec l’équipe.")}`;
+  return `${title("La carte", "Alors, qu’est-ce qui vous fait envie ?", "Des recettes beldi, des assiettes généreuses. Trouvez votre prochain coup de cœur.")}<form data-form="filters" class="search">${field("search", "Rechercher un plat", state.search, "search", 'maxlength="100"')}${select("category", "Catégorie", [["", "Tout goûter"], ...state.categories.map((c) => [c.id, c.name])], state.category)}<label class="check"><input type="checkbox" name="vegetarian" ${state.vegetarian ? "checked" : ""}> Végétarien</label><button class="btn">Rechercher</button></form>${!items.length ? empty("Pas encore au menu.", "Essayez un autre mot ou retirez les filtres.", btn("Réinitialiser les filtres", "clear-filters")) : ""}${fullCatalog(items)}${note("Une allergie ? Consultez la fiche et confirmez les risques de traces avec l’équipe.")}`;
 }
 async function detail(id) {
   const item = await getItem(id);
@@ -658,12 +647,10 @@ async function orders() {
   else items = knownOrders();
   return `${title("Mes commandes", "On remet ça ?", "Retrouvez vos bons moments, passés et à venir.")}${!items.length ? empty("Le premier régal vous attend.", "Vos commandes apparaîtront ici.") : items.map((o) => `<article class="box stack" style="margin:20px 0"><div class="row"><h3>Commande #${e(o.orderNumber)}</h3><span class="status">${statusName(o.status)}</span></div><strong>${money(o.total)}</strong><div class="actions">${link(`/tracking/${o.id}`, "Suivre / voir le détail →", "btn")}${btn("Commander à nouveau", "reorder", "secondary", `data-id="${e(o.id)}"`)}</div></article>`).join("")}${!state.user ? note("Sur cet appareil, seuls les identifiants conservés pendant votre session sont visibles. Connectez-vous pour retrouver vos commandes de compte.") : ""}`;
 }
-const help = () =>
-  `${title("On est là", "Une question, une envie ?", "Trouvez une réponse ou écrivez à notre équipe.")}<div class="split"><section>${faqList()}</section><aside class="box stack"><img src="/assets/mascot.png" width="120" alt=""><h3>Chhiwa vous écoute.</h3><p>La carte, les ingrédients, une idée de repas ? Notre assistant vous guide.</p>${btn("Parler à Chhiwa", "open-chat", "")}${link("/contact", "Contacter l’équipe", "btn secondary")}</aside></div>`;
 const story = () =>
-  `${title("Notre histoire", "Une grande table.<br>Plein de petites joies.", "Le goût de chez nous, à partager chez vous.")}<div class="split equal section"><div><p class="lead">Le parfum des épices, le temps d’un plat qui mijote, le pain qui passe de main en main. On aime cette cuisine généreuse, celle qui fait parler, sourire et se resservir.</p>${note("Cette histoire de marque est un contenu de présentation fictif pour le projet.")}${link("/menu", "Découvrir la carte ↗", "btn")}</div><img class="photo" src="/assets/couscous.png" alt="Un couscous généreux"></div>`;
+  `${title("Notre histoire", "Une grande table.<br>Plein de petites joies.", "Le goût de chez nous, à partager chez vous.")}<div class="split equal section"><div><p class="lead">Le parfum des épices, le temps d’un plat qui mijote, le pain qui passe de main en main. On aime cette cuisine généreuse, celle qui fait parler, sourire et se resservir.</p>${link("/menu", "Découvrir la carte ↗", "btn")}</div><img class="photo" src="/assets/couscous.png" alt="Un couscous généreux"></div>`;
 const contact = () =>
-  `${title("L’équipe Chhiwa", "On vous écoute.", "Pour une commande, une allergie ou une question particulière.")}<div class="split"><div>${note("Le formulaire de contact sera relié à une messagerie lors de la mise en service. Aucun message ne sera prétendu envoyé.")}${demo ? '<div class="box"><h3>Coordonnées fictives</h3><p>12 rue du Soleil, Casablanca<br>12h–22h, tous les jours<br>bonjour@chhiwa.example</p><p class="muted">Adresse de démonstration, ne pas utiliser pour une vraie réservation.</p></div>' : note("Les coordonnées réelles du restaurant restent à configurer.")}</div><aside>${callout()}</aside></div>`;
+  `<div class="contact-page"><div class="contact-intro"><p class="eyebrow">CONTACT</p><h1>Parlons de votre<br>prochaine envie.</h1><p class="lead">Une question sur la carte, votre commande ou une allergie ? Nous sommes là pour vous aider.</p></div><div class="contact-layout"><section class="contact-card"><h2>Besoin d’aide ?</h2><p>Une question sur la carte ou votre commande ?</p><div class="contact-help">${btn("Parler à Chhiwa ↗", "open-chat", "small")}</div></section><aside class="contact-details"><p class="eyebrow">NOUS TROUVER</p><h2>À bientôt chez Chhiwa.</h2>${demo ? `<p class="contact-demo">Coordonnées de démonstration</p><div class="contact-detail"><span>Adresse</span><strong>12 rue du Tajine Dansant<br>Casablanca</strong></div><div class="contact-detail"><span>Horaires</span><strong>Tous les jours · 12h–22h</strong></div><div class="contact-detail"><span>Téléphone</span><strong>+212 000 000 000</strong></div><div class="contact-detail"><span>E-mail</span><strong>couscous@chhiwa.example</strong></div>` : `<p>Les coordonnées du restaurant seront disponibles prochainement.</p>`}</aside></div></div>`;
 const privacy = () =>
   `${title("En toute transparence", "Vos informations, vos choix.", "Présentation technique du projet. Texte légal final à valider avant publication.")}<div class="legal stack"><h3>Comptes et commandes</h3><p>Le serveur conserve des coordonnées, des commandes et des empreintes de session. Les mots de passe sont hachés ; ils ne sont jamais affichés.</p><h3>Dans votre navigateur</h3><p>Le panier est conservé en local. Le jeton de connexion, le jeton invité et les références de commande restent dans la session de cet onglet. Ne partagez pas ces jetons.</p><h3>Le chatbot</h3><p>Les messages sont conservés dans la conversation. Si le fournisseur IA est configuré, la question, jusqu’à huit messages récents et des sources publiques du restaurant peuvent lui être envoyés. Les préférences et allergies mentionnées sont conservées dans cette conversation ; une nouvelle conversation repart sans ces informations et supprimer la conversation efface sa mémoire. L’assistant ne modifie pas votre panier et ne garantit pas l’absence d’allergènes.</p><h3>Vos actions</h3><p>Vous pouvez vous déconnecter et supprimer vos conversations. Les procédures de conservation, d’export et de suppression de compte restent à définir avec le restaurant.</p></div>`;
 const terms = () =>
@@ -678,7 +665,7 @@ const notFound = () =>
   );
 
 function chatContent() {
-  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>M3ak bach tkhtar · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Salam! Ana Chhiwa.</h2><p>Chno chahiti lyoum? Goul lia l-budget w ila 3ndek chi allergie. N9der nhder m3ak b darija.</p><div class="stack">${btn("Un plat végétarien 🌿", "suggest", "secondary", `data-text="Un plat végétarien"`)}${btn("Aidez-moi à choisir 🍽", "suggest", "secondary", `data-text="Aide-moi à choisir un plat"`)}${btn("Vos horaires ?", "suggest", "secondary", `data-text="À quelle heure ouvrez-vous et fermez-vous ?"`)}${btn("J’ai une allergie", "suggest", "secondary", `data-text="J’ai une allergie"`)}</div>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.recommendations?.length ? `<div class="chat-picks">${m.metadata.recommendations.map((p) => link(`/dish/${encodeURIComponent(p.id)}`, `<strong>${e(p.name)}</strong><span>${money(p.price)} · Voir le plat ↗</span>`, "chat-pick")).join("")}</div>` : ""}${m.metadata?.sources?.length ? `<div class="sources">${m.metadata.sources.map((s) => link(s.type === "MENU_ITEM" ? `/dish/${s.id}` : "/help", `Source : ${e(s.title)} ↗`)).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa kaychof l-menu…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Kteb b darija, français, العربية…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form><p>Chhiwa y9der yghlet. Ila 3ndek allergie, t2ekked m3a l-equipe.</p></div>`;
+  return `<div class="chat-head"><img src="/assets/mascot.png" alt=""><div class="identity"><strong>Chhiwa</strong><br><small>M3ak bach tkhtar · assistant</small></div>${btn("Nouveau", "new-chat", "secondary small")}${state.chatOpen ? '<button class="icon-btn" data-action="close-chat" aria-label="Fermer le chatbot">×</button>' : ""}</div><div class="chat-scroll" role="log" aria-live="polite">${!state.messages.length ? `<img src="/assets/mascot.png" width="110" alt=""><h2>Salam! Ana Chhiwa.</h2><p>Chno chahiti lyoum? Goul lia l-budget w ila 3ndek chi allergie. N9der nhder m3ak b darija.</p>` : ""}${state.messages.map((m) => `<div class="bubble ${m.role === "USER" ? "user" : ""}"><small>${m.role === "USER" ? "Vous" : "Chhiwa"}</small>${e(m.content)}</div>${m.metadata?.recommendations?.length ? `<div class="chat-picks">${m.metadata.recommendations.map((p) => link(`/dish/${encodeURIComponent(p.id)}`, `<strong>${e(p.name)}</strong><span>${money(p.price)} · Voir le plat ↗</span>`, "chat-pick")).join("")}</div>` : ""}`).join("")}${state.chatBusy ? '<p class="muted">Chhiwa kaychof l-menu…</p>' : ""}<div id="chat-error" class="error note" role="alert"></div></div><div class="chat-compose">${state.chatPending && !state.chatBusy ? btn("Réessayer le message", "retry-message", "secondary small") : ""}<form data-form="chat"><label class="skip" for="chat-input">Votre message</label><input id="chat-input" name="content" placeholder="Kteb b darija, français, العربية…" maxlength="2000" required ${state.chatBusy ? "disabled" : ""}><button class="btn small" aria-label="Envoyer le message" ${state.chatBusy ? "disabled" : ""}>↑</button></form></div>`;
 }
 function redrawChat() {
   for (const node of document.querySelectorAll(".chat-surface"))
@@ -843,7 +830,6 @@ async function page() {
   if (p[0] === "register") return authPage(true);
   if (p[0] === "account") return account();
   if (p[0] === "orders") return orders();
-  if (p[0] === "help") return help();
   if (p[0] === "story") return story();
   if (p[0] === "contact") return contact();
   if (p[0] === "privacy") return privacy();
@@ -888,6 +874,7 @@ async function render() {
       a.setAttribute("aria-current", "page");
   });
   if (state.chatOpen) mountChat();
+  if (state.upsell) mountUpsell();
 }
 function mountChat() {
   document.querySelector("#chat-overlay")?.remove();
@@ -964,7 +951,29 @@ async function sendMessage(content) {
   state.chatBusy = false;
   redrawChat();
 }
-async function add(item, quantity = 1, notes = "", excludedIngredientIds = []) {
+function itemCategory(item) {
+  const category = state.categories.find((c) => c.id === item.categoryId) || item.category || {};
+  return `${category.slug || ""} ${category.name || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function upsellItems(step) {
+  const pattern = step === "drinks" ? /boisson|drink/ : /dessert/;
+  return state.items.filter((item) => item.isAvailable !== false && pattern.test(itemCategory(item)));
+}
+function advanceUpsell() {
+  if (state.upsell === "drinks" && upsellItems("desserts").length) state.upsell = "desserts";
+  else state.upsell = null;
+}
+function mountUpsell() {
+  document.querySelector("#upsell-overlay")?.remove();
+  const drinks = state.upsell === "drinks";
+  const node = document.createElement("div");
+  node.id = "upsell-overlay";
+  node.className = "upsell-overlay";
+  node.innerHTML = `<section class="upsell-dialog" role="dialog" aria-modal="true" aria-labelledby="upsell-title"><div class="upsell-head"><div><p class="eyebrow">${drinks ? "1 / 2 · Boissons" : "2 / 2 · Desserts"}</p><h2 id="upsell-title">${drinks ? "Une boisson avec votre plat ?" : "Une petite touche sucrée ?"}</h2><p class="muted">Ajoutez ce qui vous fait envie, ou passez à la suite.</p></div><button class="icon-btn" data-action="upsell-close" aria-label="Fermer les suggestions">×</button></div><div class="upsell-list">${upsellItems(state.upsell).map((item) => `<article class="upsell-item"><img src="${e(safeImage(item.imageUrl || "/assets/mascot.png"))}" alt=""><div><strong>${e(item.name)}</strong><p class="muted">${e(item.description || "")}</p><span class="price">${money(item.price)}</span></div>${btn("Ajouter +", "upsell-add", "secondary small", `data-id="${e(item.id)}" aria-label="Ajouter ${e(item.name)}"`)}</article>`).join("")}</div><div class="upsell-actions">${btn(drinks ? "Continuer vers les desserts →" : "Terminer", "upsell-next", "")}</div></section>`;
+  document.body.append(node);
+  node.querySelector("[data-action=upsell-close]").focus();
+}
+async function add(item, quantity = 1, notes = "", excludedIngredientIds = [], suggest = true, redraw = true) {
   const key = JSON.stringify([
     item.id,
     notes,
@@ -987,8 +996,15 @@ async function add(item, quantity = 1, notes = "", excludedIngredientIds = []) {
     });
   }
   saveCart();
+  if (suggest && !/boisson|drink|dessert/.test(itemCategory(item))) {
+    state.upsell = upsellItems("drinks").length ? "drinks" : upsellItems("desserts").length ? "desserts" : null;
+  }
   toast("✓ Ajouté au panier");
-  await render();
+  if (redraw) await render();
+  else {
+    const cartLink = document.querySelector('header a[href="#/cart"]');
+    if (cartLink) cartLink.textContent = `Panier · ${state.cart.reduce((sum, line) => sum + line.quantity, 0)}`;
+  }
 }
 document.addEventListener("click", async (event) => {
   const target = event.target.closest("[data-action]");
@@ -1048,12 +1064,31 @@ document.addEventListener("click", async (event) => {
       });
       return;
     }
+    if (action === "catalog-scroll") {
+      const list = document.getElementById(target.getAttribute("aria-controls"));
+      const card = list?.querySelector(".catalog-card");
+      if (list && card) list.scrollBy({ left: Number(target.dataset.direction) * (card.offsetWidth + 18), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      return;
+    }
     if (action === "browse-dishes") {
       const list = document.getElementById("menu-dishes");
       await list?.moveDish?.(Number(target.dataset.direction));
       return;
     }
+    if (action === "upsell-close" || action === "upsell-next") {
+      if (action === "upsell-close") state.upsell = null;
+      else advanceUpsell();
+      document.querySelector("#upsell-overlay")?.remove();
+      if (state.upsell) mountUpsell();
+      else lastFocus?.focus();
+      return;
+    }
+    if (action === "upsell-add") {
+      const item = await getItem(target.dataset.id);
+      return add(item, 1, "", [], false, false);
+    }
     if (action === "add") {
+      lastFocus = target;
       const item = await getItem(target.dataset.id);
       return add(item);
     }
@@ -1124,7 +1159,7 @@ document.addEventListener("click", async (event) => {
       for (const i of o.items) {
         const item = await getItem(i.menuItemId);
         if (!item) throw new Error("Un plat est indisponible.");
-        await add(item, Math.min(i.quantity, 20));
+        await add(item, Math.min(i.quantity, 20), "", [], false);
       }
       go("/cart");
       return;
