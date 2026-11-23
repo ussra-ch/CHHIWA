@@ -73,6 +73,14 @@ const faqs = [
   },
 ];
 describe('grounded food companion', () => {
+  it('does not recommend chicken when asked for a dish without it in Darija', () => {
+    const result = respond('brit chi plat malh wmaykounch fih djaj', menu, faqs);
+    expect(result.memory.avoid).toContain('poulet');
+    expect(result.recommendations.length).toBeGreaterThan(0);
+    expect(result.recommendations.map((item) => item.id)).not.toContain('chicken');
+    const follow = respond('chi haja khra', menu, faqs, result.memory);
+    expect(follow.recommendations.map((item) => item.id)).not.toContain('chicken');
+  });
   it('answers an English hours question in Darija using the restaurant FAQ', () => {
     const result = respond('What time do you close?', menu, faqs);
     expect(result.answer).toContain('12h 7ta 22h');
